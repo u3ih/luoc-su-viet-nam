@@ -27,15 +27,14 @@ export default function Hero({ lang, chapter, beat, sectionRef, play, loading, o
       if (!play) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // tách theo từ rồi mới tới ký tự: mỗi từ là một khối, trình duyệt chỉ xuống dòng giữa các từ (không ngắt "Lo|a")
-        const split = SplitText.create(".hero__title-text", { type: "words,chars", mask: "chars", wordsClass: "sw", charsClass: "sc" });
+        const split = SplitText.create(".hero__title-text", { type: "words", mask: "words", wordsClass: "sw" });
         gsap
-          .timeline()
+          .timeline({ defaults: { ease: "expo.out" } })
           .from(".hero .kicker", { y: 12, opacity: 0, duration: 0.8 })
-          .from(split.chars, { yPercent: 110, rotateX: -95, transformPerspective: 600, transformOrigin: "50% 100%", duration: 1.6, stagger: 0.045, ease: "expo.out" }, 0.1)
-          .from(".hero__year", { opacity: 0, letterSpacing: "0.6em", duration: 1.6, ease: "expo.out" }, 0.5)
-          .from(".hero .seal", { scale: 2.2, opacity: 0, rotate: -18, duration: 0.5, ease: "back.out(2.2)" }, 1.0)
-          .from(".hero__lead, .hero__scroll", { y: 20, opacity: 0, stagger: 0.15, duration: 1 }, 1.1);
+          .from(split.words, { yPercent: 100, duration: 1.2, stagger: 0.06 }, 0.1)
+          .from(".hero__year", { opacity: 0, duration: 1.2 }, 0.5)
+          .from(".hero .seal", { scale: 1.15, opacity: 0, duration: 0.8 }, 0.8)
+          .from(".hero__lead, .hero__scroll", { y: 16, opacity: 0, stagger: 0.12, duration: 1 }, 0.9);
         if (drum) gsap.from(".hero__drum", { opacity: 0, scale: 0.8, duration: 2.4, ease: "expo.out" });
       });
       // trống mờ dần và trôi lên khi cuộn qua
