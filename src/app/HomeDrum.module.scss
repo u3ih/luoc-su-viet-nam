@@ -1,6 +1,8 @@
 @use "../core/ui/styles/mixins" as *;
 
 .stage {
+  // khoảng từ mép phải cột nội dung tới mép phải màn hình (0 trên màn hẹp): trống bám theo cột chữ thay vì dạt ra mép màn rộng
+  --edge: max(0px, (100vw - var(--content)) / 2 - var(--gutter));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -12,7 +14,7 @@
 
 .glow {
   position: absolute;
-  right: -10vw;
+  right: calc(-10vw + var(--edge) * 0.7);
   top: 18%;
   width: min(110vh, 1000px);
   aspect-ratio: 1.6;
@@ -24,7 +26,7 @@
 .plane {
   --size: min(118vh, 1080px);
   position: absolute;
-  right: calc(var(--size) * -0.22);
+  right: calc(var(--size) * -0.22 + var(--edge) * 0.7);
   top: 58%;
   width: var(--size);
   aspect-ratio: 1;
