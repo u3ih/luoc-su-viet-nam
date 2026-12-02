@@ -91,7 +91,7 @@ export default function ChapterEnd({ chapter, editUrl, journey, autoNext, onRest
                 </p>
               )
             : card(href.chapter(next.slug, lang), t.nextChapter, next.year, next.title)
-          : !journey?.next && card("/lo-trinh", t.nextWaiting, next.year, next.title, true))}
+          : !journey?.next && card(href.roadmap(lang), t.nextWaiting, next.year, next.title, true))}
       <div className={css.nav}>
         {prev?.slug ? (
           <Button variant="quiet" size="sm" href={href.chapter(prev.slug, lang)}>
@@ -147,12 +147,10 @@ export default function ChapterEnd({ chapter, editUrl, journey, autoNext, onRest
             {t.otherLang}
           </Chip>
         )}
-        {lang === "vi" && (
-          <Chip icon="map" href="/lo-trinh">
-            {t.roadmap}
-          </Chip>
-        )}
-        <Chip icon="grid" href={lang === "en" ? "/en" : "/#cac-chuong"}>
+        <Chip icon="map" href={href.roadmap(lang)}>
+          {t.roadmap}
+        </Chip>
+        <Chip icon="grid" href={href.chapters(lang)}>
           {t.otherChapters}
         </Chip>
       </ChipRow>

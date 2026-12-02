@@ -7,6 +7,12 @@
 //   pnpm tts --dry               # chỉ liệt kê phần cần tạo
 //   VIENEU_VOICE="Thiện Minh" pnpm tts          # đổi giọng (xem danh sách trong README của VieNeu-TTS)
 //   TTS_PROVIDER=google GOOGLE_TTS_API_KEY=… pnpm tts   # dùng Google Cloud TTS thay cho VieNeu
+//   pnpm tts --lang en           # bản tiếng Anh (story.en.md) → public/audio/<slug>/en/, đọc bằng Kokoro-82M (Apache-2.0)
+//
+// Kokoro (chỉ cho --lang en), cài một lần vào cùng .tts-venv, tải mô hình về .tts-cache/kokoro/:
+//   uv pip install --python .tts-venv/bin/python kokoro-onnx
+//   curl -L --create-dirs -o .tts-cache/kokoro/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+//   curl -L -o .tts-cache/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 //
 // Cài một lần cho VieNeu (cần uv; lần đầu tải mô hình ~540 MB về .tts-cache/, đều đã nằm trong .gitignore):
 //   uv venv .tts-venv && uv pip install --python .tts-venv/bin/python vieneu
@@ -29,20 +35,28 @@ import { speakable } from "../src/core/audio/speakable.ts";
 import { narrationOf } from "../src/core/types.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const PROVIDER = process.env.TTS_PROVIDER ?? "vieneu";
+const langAt = process.argv.indexOf("--lang");
+const LANG = langAt > 0 ? process.argv[langAt + 1] : "vi";
+const EN = LANG === "en";
+const PROVIDER = process.env.TTS_PROVIDER ?? (EN ? "kokoro" : "vieneu");
 const KEY = process.env.GOOGLE_TTS_API_KEY;
-const VOICE = PROVIDER === "google" ? (process.env.GOOGLE_TTS_VOICE ?? "vi-VN-Neural2-A") : `vieneu:${process.env.VIENEU_VOICE ?? "Thiền Tâm Đức"}:cap${process.env.VIENEU_CAP ?? 0.3}:gap${process.env.VIENEU_GAP ?? 0.45}`;
+const VOICE =
+  PROVIDER === "google"
+    ? (process.env.GOOGLE_TTS_VOICE ?? (EN ? "en-US-Neural2-D" : "vi-VN-Neural2-A"))
+    : PROVIDER === "kokoro"
+      ? `kokoro:${process.env.KOKORO_VOICE ?? "am_michael"}:speed${process.env.KOKORO_SPEED ?? 0.95}`
+      : `vieneu:${process.env.VIENEU_VOICE ?? "Thiền Tâm Đức"}:cap${process.env.VIENEU_CAP ?? 0.3}:gap${process.env.VIENEU_GAP ?? 0.45}`;
 const RATE = Number(process.env.GOOGLE_TTS_RATE ?? 0.95);
 const force = process.argv.includes("--force");
 const dry = process.argv.includes("--dry");
-const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--lang");
 
 if (PROVIDER === "google" && !KEY && !dry) {
   console.error("✗ Thiếu GOOGLE_TTS_API_KEY. Tạo khoá API (bật Cloud Text-to-Speech API) rồi chạy: TTS_PROVIDER=google GOOGLE_TTS_API_KEY=… pnpm tts");
   process.exit(1);
 }
 const PY = process.env.VIENEU_PYTHON ?? join(ROOT, ".tts-venv/bin/python");
-if (PROVIDER === "vieneu" && !dry && !existsSync(PY)) {
+if (PROVIDER !== "google" && !dry && !existsSync(PY)) {
   console.error(`✗ Chưa cài VieNeu-TTS (không thấy ${PY}). Chạy một lần: uv venv .tts-venv && uv pip install --python .tts-venv/bin/python vieneu`);
   process.exit(1);
 }
@@ -55,7 +69,7 @@ async function synthesizeGoogle(text) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       input: { text },
-      voice: { languageCode: "vi-VN", name: VOICE },
+      voice: { languageCode: EN ? "en-US" : "vi-VN", name: VOICE },
       audioConfig: { audioEncoding: "MP3", speakingRate: RATE, sampleRateHertz: 24000 },
     }),
   });
@@ -65,7 +79,7 @@ async function synthesizeGoogle(text) {
 }
 
 const dirs = readdirSync(join(ROOT, "content"), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && !d.name.startsWith("_") && existsSync(join(ROOT, "content", d.name, "story.md")))
+  .filter((d) => d.isDirectory() && !d.name.startsWith("_") && existsSync(join(ROOT, "content", d.name, EN ? "story.en.md" : "story.md")))
   .map((d) => d.name)
   .filter((d) => !only.length || only.includes(d));
 
@@ -73,16 +87,18 @@ const dirs = readdirSync(join(ROOT, "content"), { withFileTypes: true })
 const plans = [];
 let kept = 0;
 for (const dir of dirs) {
-  const file = `content/${dir}/story.md`;
-  const story = parseStory(readFileSync(join(ROOT, file), "utf8"), file);
-  const out = join(ROOT, "public/audio", story.slug);
+  const file = `content/${dir}/${EN ? "story.en.md" : "story.md"}`;
+  const story = parseStory(readFileSync(join(ROOT, file), "utf8"), file, LANG);
+  const out = join(ROOT, "public/audio", story.slug, ...(EN ? ["en"] : []));
+  // speakable() đổi số sang chữ tiếng Việt; Kokoro/Google tự đọc số tiếng Anh
+  const say = EN ? (t) => t : speakable;
   const manifestPath = join(out, "manifest.json");
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {};
   const next = {};
   const todo = [];
   const jobs = story.beats.flatMap((b) => [
-    { name: b.id, text: speakable(narrationOf(b)) },
-    ...(b.interaction?.completeText ? [{ name: `${b.id}.xong`, text: speakable(b.interaction.completeText) }] : []),
+    { name: b.id, text: say(narrationOf(b)) },
+    ...(b.interaction?.completeText ? [{ name: `${b.id}.xong`, text: say(b.interaction.completeText) }] : []),
   ]);
   for (const job of jobs) {
     const hash = hashOf(job.text);
@@ -116,9 +132,9 @@ if (PROVIDER === "google") {
   const tmp = mkdtempSync(join(tmpdir(), "lsvn-tts-"));
   const jobsFile = join(tmp, "jobs.json");
   writeFileSync(jobsFile, JSON.stringify(todo.map(({ out, text }) => ({ out, text }))));
-  const r = spawnSync(PY, ["-I", join(ROOT, "scripts/tts_vieneu.py"), jobsFile], { stdio: "inherit", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+  const r = spawnSync(PY, ["-I", join(ROOT, PROVIDER === "kokoro" ? "scripts/tts_kokoro.py" : "scripts/tts_vieneu.py"), jobsFile], { stdio: "inherit", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
   if (r.status !== 0) {
-    console.error("✗ VieNeu-TTS báo lỗi; chưa ghi manifest cho phần đã tạo dở (chạy lại pnpm tts để làm tiếp).");
+    console.error("✗ TTS báo lỗi; chưa ghi manifest cho phần đã tạo dở (chạy lại pnpm tts để làm tiếp).");
     process.exit(r.status ?? 1);
   }
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Lang } from "../types";
 import type { ChapterSummary } from "./load";
 import { slugify } from "./era-id";
 import { loadRoadmap } from "./roadmap";
@@ -16,8 +17,8 @@ export type EraGroup = {
   chapters: ChapterSummary[];
 };
 
-export function groupChaptersByEra(chapters: ChapterSummary[]): EraGroup[] {
-  const eras = loadRoadmap();
+export function groupChaptersByEra(chapters: ChapterSummary[], lang: Lang = "vi"): EraGroup[] {
+  const eras = loadRoadmap(lang);
   const starts = eras.map((e) => Math.min(...e.events.map((ev) => ev.sortYear)));
   const bySlug = new Map<string, number>();
   eras.forEach((e, i) => e.events.forEach((ev) => ev.slug && !bySlug.has(ev.slug) && bySlug.set(ev.slug, i)));

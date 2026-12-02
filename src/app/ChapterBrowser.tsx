@@ -4,17 +4,15 @@ import { useMemo, useRef, useState } from "react";
 import { fold, shortEra } from "@/core/content/era-id";
 import { Button, Card, Chip, ChipRow, Icon, Link, Seal, SearchField, SectionHead, Segmented } from "@/core/ui";
 import { useTilt } from "@/core/ui/hooks/useTilt";
+import type { Lang } from "@/core/types";
 import { ReadBadge } from "@/core/ui/ReadProgress";
+import { href, uiText } from "@/core/ui/i18n";
 import css from "./ChapterBrowser.module.scss";
 
 export type ChapterCard = { slug: string; title: string; year: string; era: string; teaser: string; seal: string[]; textUrl: string };
 export type EraBlock = { id: string; title: string; intro: string; events: number; cards: ChapterCard[] };
 
 type View = "the" | "dong";
-const VIEWS: { value: View; label: string }[] = [
-  { value: "the", label: "Thẻ" },
-  { value: "dong", label: "Dòng thời gian" },
-];
 
 /** Số thẻ hiện sẵn mỗi thời kỳ khi chưa lọc; phần còn lại mở bằng nút "Xem thêm" (vẫn có trong HTML, chỉ ẩn đi). */
 const PREVIEW = 8;
@@ -23,7 +21,12 @@ const PREVIEW = 8;
  * Danh sách chương của trang chủ: chia theo thời kỳ, có ô tìm, chip lọc thời kỳ và hai kiểu xem — "Thẻ" (đọc teaser)
  * hoặc "Dòng thời gian" (mỗi chương một dòng). Lần render đầu chưa lọc nên HTML server có đủ chữ của mọi chương.
  */
-export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
+export default function ChapterBrowser({ eras, lang = "vi" }: { eras: EraBlock[]; lang?: Lang }) {
+  const t = uiText(lang);
+  const views: { value: View; label: string }[] = [
+    { value: "the", label: t.viewCards },
+    { value: "dong", label: t.viewRows },
+  ];
   const [query, setQuery] = useState("");
   const [era, setEra] = useState("");
   const [view, setView] = useState<View>("the");
@@ -49,12 +52,12 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
     <div className={css.root} ref={root}>
       <div className={css.bar}>
         <div className={css.row}>
-          <SearchField className={css.search} label="Tìm chương" placeholder="Tìm theo tên, năm, nhân vật…" value={query} onChange={setQuery} />
-          <Segmented className={css.views} label="Kiểu hiển thị" options={VIEWS} value={view} onChange={setView} />
+          <SearchField className={css.search} label={t.searchChapters} placeholder={t.searchChaptersPh} value={query} onChange={setQuery} />
+          <Segmented className={css.views} label={t.viewLabel} options={views} value={view} onChange={setView} />
         </div>
-        <ChipRow label="Lọc theo thời kỳ" className={css.chips}>
+        <ChipRow label={t.eraFilter} className={css.chips}>
           <Chip on={!era} count={total} onClick={() => setEra("")}>
-            Tất cả
+            {t.all}
           </Chip>
           {eras.map((e) => (
             <Chip key={e.id} on={era === e.id} count={e.cards.length} onClick={() => setEra(era === e.id ? "" : e.id)}>
@@ -65,7 +68,7 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
         <p className={css.count} role="status">
           {filtered && (
             <>
-              {count} / {total} chương
+              {t.chapterCount(count, total)}
               <Button
                 size="sm"
                 onClick={() => {
@@ -73,7 +76,7 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
                   setEra("");
                 }}
               >
-                <Icon name="close" size={12} /> Xoá bộ lọc
+                <Icon name="close" size={12} /> {t.clearFilters}
               </Button>
             </>
           )}
@@ -82,7 +85,7 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
 
       {!shown.length && (
         <p className={css.empty}>
-          Không có chương nào khớp. Thử bớt từ khoá, hoặc xem cả <Link href="/lo-trinh">lộ trình</Link> — nơi có cả những sự kiện chưa có chương.
+          {t.noChapters} <Link href={href.roadmap(lang)}>{t.noChaptersLink}</Link> {t.noChaptersTail}
         </p>
       )}
 
@@ -94,13 +97,13 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
             className={css.eraHead}
             title={
               <>
-                {e.title} <span className={css.eraCount}>{e.cards.length} chương</span>
+                {e.title} <span className={css.eraCount}>{t.chapterCount(e.cards.length)}</span>
               </>
             }
             lead={!filtered && e.intro ? e.intro : undefined}
             action={
-              <Button variant="quiet" size="sm" href={`/lo-trinh#${e.id}`}>
-                {e.events} sự kiện trên bản đồ <Icon name="arrow" size={13} />
+              <Button variant="quiet" size="sm" href={`${href.roadmap(lang)}#${e.id}`}>
+                {t.eventsOnMap(e.events)} <Icon name="arrow" size={13} />
               </Button>
             }
           />
@@ -112,15 +115,15 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
                     <Seal lines={c.seal} />
                     <p className={css.year}>{c.year}</p>
                     <h4 className={css.cardTitle}>
-                      <Link href={`/chuong/${c.slug}`} data-cover="">
+                      <Link href={href.chapter(c.slug, lang)} data-cover="">
                         {c.title}
                       </Link>
                     </h4>
                     <p className={css.teaser}>{c.teaser}</p>
                     <div className={css.cardFoot}>
-                      <ReadBadge slug={c.slug} />
+                      <ReadBadge slug={c.slug} lang={lang} />
                       <Link className={css.textLink} href={c.textUrl} data-above="">
-                        <Icon name="book" size={13} /> Bản chữ
+                        <Icon name="book" size={13} /> {t.textLink}
                       </Link>
                       <span className={css.go} aria-hidden="true">
                         <Icon name="arrow" size={16} />
@@ -139,7 +142,7 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
                     requestAnimationFrame(() => document.querySelector<HTMLElement>(`#${e.id} li:nth-child(${PREVIEW + 1}) a`)?.focus());
                   }}
                 >
-                  Xem thêm {e.cards.length - PREVIEW} chương thời {shortEra(e.title).toLowerCase()}
+                  {t.showMore(e.cards.length - PREVIEW, shortEra(e.title))}
                   <Icon name="down" size={14} />
                 </Button>
               )}
@@ -151,11 +154,11 @@ export default function ChapterBrowser({ eras }: { eras: EraBlock[] }) {
                   <p className={css.rowYear}>{c.year}</p>
                   <div>
                     <h4 className={css.rowTitle}>
-                      <Link href={`/chuong/${c.slug}`}>{c.title}</Link>
+                      <Link href={href.chapter(c.slug, lang)}>{c.title}</Link>
                     </h4>
                     <p className={css.rowTeaser}>{c.teaser}</p>
                   </div>
-                  <ReadBadge slug={c.slug} className={css.rowBadge} />
+                  <ReadBadge slug={c.slug} className={css.rowBadge} lang={lang} />
                 </li>
               ))}
             </ol>

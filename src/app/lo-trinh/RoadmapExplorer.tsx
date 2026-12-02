@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { fold, shortEra, slugify } from "@/core/content/era-id";
 import type { RoadmapEra, RoadmapEvent } from "@/core/content/roadmap";
 import { Button, Chip, ChipRow, Disclosure, Field, Icon, Input, Link, SearchField, SectionHead, Select, Tag } from "@/core/ui";
+import type { Lang } from "@/core/types";
 import type { MapPin } from "@/core/ui/HistoryMap";
+import { href, uiText } from "@/core/ui/i18n";
 import MapLoader from "@/core/ui/MapLoader";
 import { ReadBadge } from "@/core/ui/ReadProgress";
 import SourceLinks from "@/core/ui/SourceLinks";
@@ -29,7 +31,8 @@ const toYear = (b: Bound) => {
  * Bản đồ + dòng thời gian của trang lộ trình, cùng một bộ lọc: khoảng năm và tỉnh/thành hiện nay.
  * Lọc xong thì mốc trên bản đồ và danh sách bên dưới cùng thu lại. Lần render đầu chưa lọc gì nên HTML server vẫn đủ chữ.
  */
-export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; footer: ReactNode }) {
+export default function RoadmapExplorer({ eras, footer, lang = "vi" }: { eras: RoadmapEra[]; footer: ReactNode; lang?: Lang }) {
+  const t = uiText(lang);
   const [from, setFrom] = useState<Bound>({ value: "", bc: true });
   const [to, setTo] = useState<Bound>({ value: "", bc: false });
   const [place, setPlace] = useState("");
@@ -111,21 +114,21 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
   }, [ids, events]);
 
   const bound = (label: string, b: Bound, set: (b: Bound) => void) => (
-    <Field label={label} htmlFor={`nam-${label}`}>
+    <Field label={label} htmlFor={`nam-${slugify(label)}`}>
       <div className={css.yearIn}>
         <Input
-          id={`nam-${label}`}
+          id={`nam-${slugify(label)}`}
           type="number"
           inputMode="numeric"
           min={0}
           step={1}
-          placeholder="để trống"
+          placeholder={t.yearEmpty}
           value={b.value}
           onChange={(e) => set({ ...b, value: e.currentTarget.value })}
         />
-        <Select aria-label={`${label}: trước hay sau Công nguyên`} value={b.bc ? "tcn" : "scn"} onChange={(e) => set({ ...b, bc: e.currentTarget.value === "tcn" })}>
-          <option value="tcn">TCN</option>
-          <option value="scn">SCN</option>
+        <Select aria-label={t.eraSide(label)} value={b.bc ? "tcn" : "scn"} onChange={(e) => set({ ...b, bc: e.currentTarget.value === "tcn" })}>
+          <option value="tcn">{t.bc}</option>
+          <option value="scn">{t.ad}</option>
         </Select>
       </div>
     </Field>
@@ -133,47 +136,50 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
 
   return (
     <>
-      <form className={css.filter} role="search" aria-label="Lọc sự kiện theo năm và tỉnh thành" onSubmit={(e) => e.preventDefault()}>
-        <SearchField className={css.searchField} label="Tìm sự kiện" placeholder="Tìm theo tên, nhân vật, địa danh…" value={query} onChange={setQuery} />
+      <form className={css.filter} role="search" aria-label={t.filterEvents} onSubmit={(e) => e.preventDefault()}>
+        <SearchField className={css.searchField} label={t.searchEvents} placeholder={t.searchEventsPh} value={query} onChange={setQuery} />
         <Button size="sm" className={css.moreBtn} aria-expanded={moreOpen} aria-controls="loc-them" onClick={() => setMoreOpen(!moreOpen)}>
-          <Icon name="filter" size={14} /> Năm, tỉnh{lo !== null || hi !== null || place ? " · đang lọc" : ""}
+          <Icon name="filter" size={14} /> {t.yearsPlaces}
+          {lo !== null || hi !== null || place ? t.filtering : ""}
         </Button>
         <div id="loc-them" className={`${css.more} ${moreOpen ? css.moreOpen : ""}`}>
-          {bound("Từ năm", from, setFrom)}
-          {bound("Đến năm", to, setTo)}
-          <Field label="Tỉnh / thành (hiện nay)" htmlFor="loc-tinh">
+          {bound(t.fromYear, from, setFrom)}
+          {bound(t.toYear, to, setTo)}
+          <Field label={t.provinceNow} htmlFor="loc-tinh">
             <Select id="loc-tinh" value={place} onChange={(e) => setPlace(e.currentTarget.value)}>
-              <option value="">Mọi nơi</option>
+              <option value="">{t.anywhere}</option>
               {provinces.map(([p, n]) => (
                 <option key={p} value={p}>
                   {p} ({n})
                 </option>
               ))}
-              {unplaced > 0 && <option value={NO_PLACE}>Chưa rõ vị trí ({unplaced})</option>}
+              {unplaced > 0 && <option value={NO_PLACE}>
+                  {t.unknownPlace} ({unplaced})
+                </option>}
             </Select>
           </Field>
         </div>
         {someWaiting && (
           <label className={css.check}>
             <input type="checkbox" checked={onlyReady} onChange={(e) => setOnlyReady(e.currentTarget.checked)} />
-            Chỉ sự kiện đã có chương
+            {t.onlyReady}
           </label>
         )}
         <p className={css.count} role="status">
-          {rangeBad ? "Năm bắt đầu lớn hơn năm kết thúc." : `${events.length} / ${all.length} sự kiện`}
+          {rangeBad ? t.rangeBad : t.eventCount(events.length, all.length)}
           {filtered && (
             <Button size="sm" onClick={reset}>
-              <Icon name="close" size={12} /> Xoá bộ lọc
+              <Icon name="close" size={12} /> {t.clearFilters}
             </Button>
           )}
         </p>
       </form>
 
-      <MapLoader pins={pins} eras={eras.map((e) => e.title)} />
+      <MapLoader pins={pins} eras={eras.map((e) => e.title)} lang={lang} />
 
-      <section className={css.list} aria-label="Dòng thời gian">
-        <nav className={css.eraNav} aria-label="Nhảy tới thời kỳ">
-          <ChipRow label="Thời kỳ">
+      <section className={css.list} aria-label={t.timeline}>
+        <nav className={css.eraNav} aria-label={t.jumpEra}>
+          <ChipRow label={t.eras}>
             {eras.map((era, i) => {
               const n = events.filter((e) => e.era === i).length;
               if (!n) return null;
@@ -187,7 +193,7 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
           </ChipRow>
         </nav>
         <div className={css.inner}>
-          {!events.length && <p className={css.empty}>Không có sự kiện nào khớp bộ lọc. Thử nới khoảng năm hoặc chọn &ldquo;Mọi nơi&rdquo;.</p>}
+          {!events.length && <p className={css.empty}>{t.noEvents}</p>}
           {eras.map((era, i) => {
             const items = events.filter((e) => e.era === i);
             if (!items.length) return null;
@@ -197,7 +203,7 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
                 <SectionHead
                   title={
                     <>
-                      {era.title} <span className={css.eraCount}>{items.length} sự kiện{ready ? ` · ${ready} có chương` : ""}</span>
+                      {era.title} <span className={css.eraCount}>{t.eraEvents(items.length, ready)}</span>
                     </>
                   }
                   lead={era.intro && !filtered ? era.intro : undefined}
@@ -208,18 +214,18 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
                       <p className={css.year}>{e.year}</p>
                       <div className={css.body}>
                         <h3 className={css.eventTitle}>
-                          {e.slug ? <Link href={`/chuong/${e.slug}`}>{e.title}</Link> : e.title}
-                          {e.legend && <Tag className={css.tag}>truyền thuyết</Tag>}
+                          {e.slug ? <Link href={href.chapter(e.slug, lang)}>{e.title}</Link> : e.title}
+                          {e.legend && <Tag className={css.tag}>{t.legend}</Tag>}
                         </h3>
                         <p className={css.text}>{e.text}</p>
-                        <SourceLinks urls={e.sources} className={css.src} />
+                        <SourceLinks urls={e.sources} className={css.src} lang={lang} />
                         <div className={css.meta}>
                           {e.slug ? (
                             <>
-                              <Button size="sm" href={`/chuong/${e.slug}`}>
-                                <Icon name="play" size={11} /> Xem chương
+                              <Button size="sm" href={href.chapter(e.slug, lang)}>
+                                <Icon name="play" size={11} /> {t.watchChapter}
                               </Button>
-                              <ReadBadge slug={e.slug} />
+                              <ReadBadge slug={e.slug} lang={lang} />
                             </>
                           ) : (
                             <Button
@@ -227,14 +233,26 @@ export default function RoadmapExplorer({ eras, footer }: { eras: RoadmapEra[]; 
                               variant="quiet"
                               href={`${site.repo}/issues/new?template=de-xuat-chuong.yml&title=${encodeURIComponent(`[Chương] ${e.title} (${e.year})`)}`}
                             >
-                              <Icon name="pen" size={12} /> Nhận viết chương này
+                              <Icon name="pen" size={12} /> {t.claimChapter}
                             </Button>
                           )}
                           {(e.ancient || e.before2025 || e.now) && (
-                            <Disclosure summary={e.place ?? "Địa danh"} className={css.addr}>
-                              {e.ancient && <p>Tên xưa: {e.ancient}</p>}
-                              {e.before2025 && <p>Trước 2025: {e.before2025}</p>}
-                              {e.now && <p>Hiện nay: {e.now}</p>}
+                            <Disclosure summary={e.place ?? t.placeName} className={css.addr}>
+                              {e.ancient && (
+                                <p>
+                                  {t.ancientName}: {e.ancient}
+                                </p>
+                              )}
+                              {e.before2025 && (
+                                <p>
+                                  {t.before2025}: {e.before2025}
+                                </p>
+                              )}
+                              {e.now && (
+                                <p>
+                                  {t.nowAddr}: {e.now}
+                                </p>
+                              )}
                             </Disclosure>
                           )}
                           {!(e.ancient || e.before2025 || e.now) && e.place && <span className={css.place}>{e.place}</span>}

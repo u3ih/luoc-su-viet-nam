@@ -26,12 +26,13 @@ Web kể chuyện lịch sử Việt Nam bằng cảnh 3D tương tác. Cuộn t
 content/                         NỘI DUNG — mỗi chương một thư mục, tên thư mục = slug (KHÔNG đánh số)
   bach-dang-938/
     story.md                     lời kể (Markdown, đọc trên GitHub) — NGUỒN DUY NHẤT của chữ; cuối có "## Ôn tập"
-    story.en.md                  (tuỳ chọn) bản dịch tiếng Anh, cùng id phân cảnh → /en/chapter/<slug>
+    story.en.md                  bản dịch tiếng Anh, cùng id phân cảnh → /en/chapter/<slug>
     scene.config.ts              keyframe máy quay + tham số, khớp theo id phân cảnh
     scene.ts                     SceneSetup: dựng cảnh 3D của chương
     terrain.ts, actors/*.ts      thành phần riêng của chương
   _mau/                          mẫu chương tối giản (chép để tạo chương mới)
   lo-trinh.md                    lộ trình: mọi sự kiện lịch sử theo thời gian + toạ độ, địa chỉ (trang /lo-trinh)
+  lo-trinh.en.md, hanh-trinh.en.md  chữ tiếng Anh của lộ trình, hành trình (khớp theo sort / id) → /en, /en/roadmap
   hanh-trinh.md                  hành trình chọn sẵn (chuỗi chương theo chủ đề) ở trang chủ
   nhan-vat.md                    nhân vật xuất hiện ở nhiều chương → "Cùng nhân vật" cuối chương
   phuong-phap.md                 trang /phuong-phap (cách viết, chọn nguồn, giới hạn)
@@ -40,7 +41,7 @@ content/                         NỘI DUNG — mỗi chương một thư mục,
 
 src/
   app/                           route: / (trang chủ), /chuong/[slug], /chuong/[slug]/ban-chu (bản chữ, không 3D), /lo-trinh (bản đồ),
-                                 /dong-gop (việc cần giúp), /phuong-phap, /en (bản tiếng Anh), /anh/[slug] (ảnh chia sẻ); sitemap, robots, manifest,
+                                 /dong-gop (việc cần giúp), /phuong-phap, /en, /en/roadmap, /en/chapter/[slug] (bản tiếng Anh), /anh/[slug] (ảnh chia sẻ); sitemap, robots, manifest,
                                  llms.txt, llms-full.txt (GEO), icon.svg / apple-icon.png / favicon.ico
   core/                          BỘ KHUNG DÙNG CHUNG cho mọi chương
     types.ts                     kiểu dữ liệu: ChapterText, Beat, Keyframe, SceneConfig, MOOD
@@ -77,6 +78,7 @@ scripts/                         gen-content.mjs, build-assets.mjs, geo-osm.mjs,
 | `pnpm check-story [slug…]` | kiểm tra nhanh story.md / story.en.md (định dạng, ôn tập, id bản dịch) mà không build; `--no-quiz` liệt kê chương chưa có ôn tập |
 | `pnpm check-links` | mở thử mọi link nguồn (lo-trinh.md + mục nguồn của chương); chạy hằng tuần trên GitHub Actions |
 | `pnpm assets [ten…]` | dựng lại model từ Blender (cần Blender 5.x cài sẵn, hoặc đặt `BLENDER_BIN`) |
+| `pnpm tts --lang en [slug…]` | giọng kể tiếng Anh (Kokoro-82M chạy trên máy, cài theo đầu `scripts/tts.mjs`) cho `story.en.md` → `public/audio/<slug>/en/` |
 | `GOOGLE_TTS_API_KEY=… pnpm tts [slug…]` | tạo giọng kể mp3 (Google Cloud TTS, giọng neural vi-VN) cho phân cảnh có chữ đã đổi → `public/audio/<slug>/`. Khoá API chỉ đặt trong biến môi trường, không commit. `pnpm tts --dry` để xem phần cần tạo |
 | `pnpm geo` | tải lại ranh giới tỉnh/xã từ OpenStreetMap (cache `.geo-cache/`) và ghi lại địa chỉ hiện nay vào `lo-trinh.md`. Hiếm khi cần — chỉ khi địa giới hành chính đổi |
 

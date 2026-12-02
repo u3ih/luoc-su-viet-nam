@@ -63,12 +63,12 @@ export default function TopBar({
             {present.on ? t.presentExit : t.present}
           </Chip>
         )}
-        {onRoadmap || lang === "en" ? (
-          <Chip icon="grid" ghost href={lang === "en" ? "/en" : "/#cac-chuong"}>
+        {onRoadmap ? (
+          <Chip icon="grid" ghost href={href.chapters(lang)}>
             {t.chapters}
           </Chip>
         ) : (
-          <Chip icon="map" ghost href="/lo-trinh" aria-label={t.roadmap}>
+          <Chip icon="map" ghost href={href.roadmap(lang)} aria-label={t.roadmap}>
             {t.roadmapShort}
           </Chip>
         )}

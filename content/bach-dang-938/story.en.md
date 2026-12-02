@@ -3,7 +3,7 @@ slug: bach-dang-938
 title: Bạch Đằng
 year: "938"
 sortYear: 938
-era: End of Chinese rule
+era: End of northern rule
 teaser: A tide, a hidden field of stakes, and the river battle that ended more than a thousand years of northern rule.
 status: ready
 disclaimer: AI-assisted translation of the Vietnamese text, not yet reviewed. The Vietnamese version is authoritative.

@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Chip, Kicker, Link, Star } from "@/core/ui";
 import { shortEra } from "../content/era-id";
+import type { Lang } from "../types";
 import type { MapView } from "../world/vietnam-map";
+import { href, uiText } from "./i18n";
 import css from "./HistoryMap.module.scss";
 import { ReadBadge } from "./ReadProgress";
 import SourceLinks from "./SourceLinks";
@@ -84,7 +86,9 @@ type Cluster = { id: string; lat: number; lon: number; pins: MapPin[]; count: nu
  * Bản đồ lộ trình: Việt Nam 3D, nhãn địa danh, mốc sự kiện theo thời kỳ. Rê chuột (hoặc chạm) vào mốc để xem
  * sự kiện; sự kiện đã có chương thì vào xem ngay.
  */
-export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: string[] }) {
+export default function HistoryMap({ pins, eras, lang = "vi" }: { pins: MapPin[]; eras: string[]; lang?: Lang }) {
+  const t = uiText(lang);
+  const name = (s: string) => t.places[s] ?? s;
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<MapView | null>(null);
@@ -302,9 +306,9 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
 
   return (
     <div className={css.map}>
-      <div className={css.filters} role="group" aria-label="Lọc sự kiện theo thời kỳ">
+      <div className={css.filters} role="group" aria-label={t.eraFilterMap}>
         <Chip on={era < 0} onClick={() => setEra(-1)}>
-          Mọi thời kỳ
+          {t.allEras}
         </Chip>
         {eras.map((e, i) => (
           <Chip key={e} on={era === i} onClick={() => setEra(i)} title={e}>
@@ -313,19 +317,19 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
         ))}
       </div>
 
-      <div className={css.jumps} role="group" aria-label="Đi nhanh tới">
-        <span>Đi tới:</span>
-        {JUMPS.map(([name, lat, lon, d]) => (
-          <Chip key={name} onClick={() => view.current?.focus(lat, lon, d)} disabled={status !== "ready"}>
-            {name}
+      <div className={css.jumps} role="group" aria-label={t.goToLabel}>
+        <span>{t.goTo}</span>
+        {JUMPS.map(([label, lat, lon, d]) => (
+          <Chip key={label} onClick={() => view.current?.focus(lat, lon, d)} disabled={status !== "ready"}>
+            {name(label)}
           </Chip>
         ))}
       </div>
 
       <div ref={wrap} className={css.stage}>
-        <canvas ref={canvas} className={css.canvas} aria-label="Bản đồ Việt Nam ba chiều. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to." />
-        {status === "loading" && <p className={css.status}>Đang dựng bản đồ…</p>}
-        {status === "failed" && <p className={css.status}>Trình duyệt không dựng được bản đồ 3D. Danh sách sự kiện ở bên dưới.</p>}
+        <canvas ref={canvas} className={css.canvas} aria-label={t.mapCanvas} />
+        {status === "loading" && <p className={css.status}>{t.mapLoading}</p>}
+        {status === "failed" && <p className={css.status}>{t.mapFailed}</p>}
 
         {[...labels, ...communeLabels].map((l) => (
           <span
@@ -340,14 +344,14 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
             aria-hidden="true"
           >
             <span>
-              {l.text}
-              {l.sub && <small>{l.sub}</small>}
+              {name(l.text)}
+              {l.sub && <small>{name(l.sub)}</small>}
             </span>
           </span>
         ))}
 
         {status === "ready" && (
-          <span className={css.star} data-star role="img" aria-label="Thủ đô Hà Nội">
+          <span className={css.star} data-star role="img" aria-label={t.capital}>
             <Star size={34} />
           </span>
         )}
@@ -365,7 +369,7 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
                 data-lat={c.lat}
                 data-lon={c.lon}
                 data-map-ui
-                aria-label={`${places}: ${c.count} sự kiện`}
+                aria-label={t.pinEvents(places, c.count)}
                 aria-expanded={open === c.id}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setHover(c.id)}
                 onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
@@ -386,7 +390,7 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
 
         {status === "ready" && (
           <p className={css.credit}>
-            Dữ liệu: <Link href="https://www.naturalearthdata.com/">Natural Earth</Link> ·{" "}
+            {t.mapData} <Link href="https://www.naturalearthdata.com/">Natural Earth</Link> ·{" "}
             <Link href="https://www.openstreetmap.org/copyright">
               © OpenStreetMap
             </Link>
@@ -394,13 +398,13 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
         )}
         {status === "ready" && (
           <div className={css.zoom}>
-            <Chip aria-label="Phóng to" onClick={() => view.current?.zoom(0.7)}>
+            <Chip aria-label={t.zoomIn} onClick={() => view.current?.zoom(0.7)}>
               +
             </Chip>
-            <Chip aria-label="Thu nhỏ" onClick={() => view.current?.zoom(1.4)}>
+            <Chip aria-label={t.zoomOut} onClick={() => view.current?.zoom(1.4)}>
               −
             </Chip>
-            <Chip aria-label="Về toàn cảnh" onClick={() => view.current?.reset()}>
+            <Chip aria-label={t.zoomReset} onClick={() => view.current?.reset()}>
               ⟲
             </Chip>
           </div>
@@ -416,7 +420,7 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
                     <li key={`${e.year}-${e.title}`}>
                       <p className={css.year}>
                         {e.year}
-                        {e.legend && <em> · truyền thuyết</em>}
+                        {e.legend && <em> · {t.legend}</em>}
                       </p>
                       <h3>{e.title}</h3>
                       <p className={css.text}>{e.text}</p>
@@ -424,34 +428,34 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
                         <dl className={css.addr}>
                           {e.ancient && (
                             <>
-                              <dt>Tên xưa</dt>
+                              <dt>{t.ancientName}</dt>
                               <dd>{e.ancient}</dd>
                             </>
                           )}
                           {e.before2025 && (
                             <>
-                              <dt>Trước 2025</dt>
+                              <dt>{t.before2025}</dt>
                               <dd>{e.before2025}</dd>
                             </>
                           )}
                           {e.now && (
                             <>
-                              <dt>Hiện nay</dt>
+                              <dt>{t.nowAddr}</dt>
                               <dd>{e.now}*</dd>
                             </>
                           )}
                         </dl>
                       )}
-                      <SourceLinks urls={e.sources} className={css.src} />
+                      <SourceLinks urls={e.sources} className={css.src} lang={lang} />
                       {e.slug ? (
                         <p className={css.go}>
-                          <Button variant="primary" href={`/chuong/${e.slug}`}>
-                            ▶ Xem chương
+                          <Button variant="primary" href={href.chapter(e.slug, lang)}>
+                            ▶ {t.watchChapter}
                           </Button>
-                          <ReadBadge slug={e.slug} />
+                          <ReadBadge slug={e.slug} lang={lang} />
                         </p>
                       ) : (
-                        <p className={css.wait}>Chương này đang chờ người viết.</p>
+                        <p className={css.wait}>{t.waiting}</p>
                       )}
                     </li>
                   ))}
@@ -459,9 +463,9 @@ export default function HistoryMap({ pins, eras }: { pins: MapPin[]; eras: strin
               </section>
             ))}
             {active.pins.some((p) => p.events.some((e) => e.now)) && (
-              <p className={css.hint}>* Tính tự động từ toạ độ gần đúng, có thể lệch sang xã bên cạnh.</p>
+              <p className={css.hint}>{t.nowHint}</p>
             )}
-            {!open && <p className={css.hint}>{active.pins.length > 1 ? "Bấm để phóng to, các mốc sẽ tách ra." : "Bấm vào mốc để giữ thẻ này."}</p>}
+            {!open && <p className={css.hint}>{active.pins.length > 1 ? t.clusterHint : t.pinHint}</p>}
           </aside>
         )}
       </div>
