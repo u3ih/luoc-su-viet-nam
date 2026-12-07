@@ -14,7 +14,7 @@ const description = "Bản đồ Việt Nam 3D và dòng thời gian các sự k
 export const metadata: Metadata = {
   title: "Bản đồ & lộ trình lịch sử Việt Nam",
   description,
-  alternates: { canonical: "/lo-trinh" },
+  alternates: { canonical: "/lo-trinh", languages: { vi: "/lo-trinh", en: "/en/roadmap" } },
   openGraph: { type: "website", locale: "vi_VN", url: "/lo-trinh", title: "Bản đồ lịch sử Việt Nam", description, images: [{ url: "/og/lo-trinh.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", title: "Bản đồ lịch sử Việt Nam", description, images: ["/og/lo-trinh.jpg"] },
 };

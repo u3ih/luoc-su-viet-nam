@@ -93,13 +93,13 @@ export async function getChapter(slug: string, lang: Lang = "vi"): Promise<Chapt
   if (extra.length) throw new ContentError(`content/${r.entry.dir}/scene.config.ts`, `keyframe không khớp phân cảnh nào: ${extra.join(", ")}`);
 
   if (lang !== "vi") {
-    // bản dịch: id phân cảnh phải trùng bản tiếng Việt (dùng chung keyframe); chưa có giọng thu sẵn
+    // bản dịch: id phân cảnh phải trùng bản tiếng Việt (dùng chung keyframe)
     const vi = readText(slug)!.text.beats.map((b) => b.id).join(",");
     if (r.text.beats.map((b) => b.id).join(",") !== vi) throw new ContentError(r.file, `id phân cảnh phải trùng bản tiếng Việt (${vi})`);
     const list = listTranslated(lang);
     const i = list.findIndex((c) => c.slug === slug);
     const link = (c?: ChapterSummary) => c && { slug: c.slug, title: c.title, year: c.year };
-    return { ...r.text, dir: r.entry.dir, scene, next: link(list[i + 1]), prev: link(list[i - 1]), journeys: [], related: [], altLang: "vi" };
+    return { ...r.text, beats: attachAudio(slug, r.text.beats, lang), dir: r.entry.dir, scene, next: link(list[i + 1]), prev: link(list[i - 1]), journeys: journeysOf(slug, lang), related: relatedOf(slug, lang), altLang: "vi" };
   }
   return { ...r.text, beats: attachAudio(slug, r.text.beats), dir: r.entry.dir, scene, next: nextAfter(slug, r.text.sortYear), prev: prevBefore(slug, r.text.sortYear), journeys: journeysOf(slug), related: relatedOf(slug), altLang: getText(slug, "en")?.status === "ready" ? "en" : undefined };
 }

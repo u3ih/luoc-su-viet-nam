@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "19f3f851161e88e4",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nguon-goc": {
+    "hash": "b3c22ba6db2866b0",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nhac-su": {
+    "hash": "51e4c4f7835d3a1e",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nhac-su.xong": {
+    "hash": "103fecfe882355d0",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nhac-cu": {
+    "hash": "8f962f2ce65627dd",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "1cbbff0e35f74ee6",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

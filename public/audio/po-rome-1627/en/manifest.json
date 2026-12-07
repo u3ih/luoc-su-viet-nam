@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "e55b39ada5c6c6d7",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "len-ngoi": {
+    "hash": "d9021ab6608e3705",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dap-kenh": {
+    "hash": "b4fce37f4fe76d11",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dap-kenh.xong": {
+    "hash": "d887456d8957a9a9",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ngoc-khoa": {
+    "hash": "089aa0993a9d2a03",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "5c97b69e0980ba64",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

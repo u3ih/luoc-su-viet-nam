@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "7176376c9fc64f31",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "tranh-ngoi": {
+    "hash": "0300c434ac662263",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dep-loan": {
+    "hash": "7b8090596f698a0c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "kinh-sach": {
+    "hash": "a55d3ac8d6226563",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "kinh-sach.xong": {
+    "hash": "a27af3fd8b263764",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "danh-gia": {
+    "hash": "042d4a247f7b06e6",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

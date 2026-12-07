@@ -1,8 +1,10 @@
 import "server-only";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked, type Tokens } from "marked";
 import { registry } from "@content/registry.generated";
+import type { Lang } from "../types";
+import { slugify } from "./era-id";
 import { ContentError } from "./parse";
 
 // Đọc content/lo-trinh.md — danh sách sự kiện lịch sử theo thời gian, làm "bản đồ" cho các chương sẽ viết.
@@ -37,8 +39,10 @@ export type RoadmapEvent = {
   latLon?: [number, number];
   /** Link nguồn để người xem đọc bản đầy đủ. */
   sources: string[];
+  /** `sort`, thêm `#n` nếu nhiều sự kiện trùng năm — khoá ghép bản dịch lo-trinh.<lang>.md. */
+  key: string;
 };
-export type RoadmapEra = { title: string; intro: string; events: RoadmapEvent[] };
+export type RoadmapEra = { id: string; title: string; intro: string; events: RoadmapEvent[] };
 
 const FILE = "content/lo-trinh.md";
 
@@ -50,7 +54,9 @@ const plain = (md: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function parseEvent(raw: string): RoadmapEvent {
+const EVENT = /^\*\*(.+?)\*\*\s*·\s*(.+?)(?:\s+—\s+([\s\S]+))?$/;
+
+function parseEvent(raw: string): Omit<RoadmapEvent, "key"> {
   const meta: Record<string, string> = {};
   const comment = raw.match(/<!--([\s\S]*?)-->/)?.[1] ?? "";
   for (const part of comment.split("|")) {
@@ -58,7 +64,7 @@ function parseEvent(raw: string): RoadmapEvent {
     if (k.trim()) meta[k.trim()] = v.join(":").trim();
   }
   const line = raw.replace(/^\s*[-*]\s+/, "").replace(/<!--[\s\S]*?-->/, "").trim();
-  const m = line.match(/^\*\*(.+?)\*\*\s*·\s*(.+?)(?:\s+—\s+([\s\S]+))?$/);
+  const m = line.match(EVENT);
   if (!m) throw new ContentError(FILE, `dòng sự kiện sai định dạng: "${line.slice(0, 80)}" (cần "- **Năm** · Tên sự kiện — Mô tả")`);
   const sortYear = Number(meta.sort);
   if (!Number.isFinite(sortYear)) throw new ContentError(FILE, `sự kiện "${m[2]}" thiếu <!-- sort: năm -->`);
@@ -76,22 +82,66 @@ function parseEvent(raw: string): RoadmapEvent {
   return { sources, year: plain(m[1]), title: plain(m[2]), text: plain(m[3] ?? ""), sortYear, slug, legend: "truyen-thuyet" in meta, place: meta.noi || undefined, latLon, ancient: meta["ten-xua"] || undefined, before2025: meta["truoc-2025"] || undefined, now: meta.nay || undefined };
 }
 
-let cache: RoadmapEra[] | null = null;
+const cache = new Map<Lang, RoadmapEra[]>();
 
-export function loadRoadmap(): RoadmapEra[] {
-  if (cache && process.env.NODE_ENV === "production") return cache;
+function loadVi(): RoadmapEra[] {
   const tokens = marked.lexer(readFileSync(join(process.cwd(), FILE), "utf8"));
   const eras: RoadmapEra[] = [];
+  const seen = new Map<number, number>();
   let era: RoadmapEra | null = null;
   for (const tok of tokens) {
-    if (tok.type === "heading" && tok.depth === 2) eras.push((era = { title: plain(tok.text), intro: "", events: [] }));
-    else if (era && tok.type === "paragraph" && !era.events.length) era.intro = plain(tok.text);
-    else if (era && tok.type === "list") for (const it of (tok as Tokens.List).items) era.events.push(parseEvent(it.raw));
+    if (tok.type === "heading" && tok.depth === 2) {
+      const title = plain(tok.text);
+      eras.push((era = { id: slugify(title), title, intro: "", events: [] }));
+    } else if (era && tok.type === "paragraph" && !era.events.length) era.intro = plain(tok.text);
+    else if (era && tok.type === "list")
+      for (const it of (tok as Tokens.List).items) {
+        const ev = parseEvent(it.raw);
+        const n = (seen.get(ev.sortYear) ?? 0) + 1;
+        seen.set(ev.sortYear, n);
+        era.events.push({ ...ev, key: n > 1 ? `${ev.sortYear}#${n}` : String(ev.sortYear) });
+      }
   }
   // trong mỗi thời kỳ, sự kiện xếp theo thời gian — người viết chèn vào chỗ nào cũng được
   for (const e of eras) e.events.sort((a, b) => a.sortYear - b.sortYear);
-  cache = eras;
   return eras;
+}
+
+/**
+ * Bản dịch content/lo-trinh.<lang>.md chỉ chứa chữ: thời kỳ khớp theo `<!-- id: … -->`, sự kiện theo `<!-- sort: … | n: … -->`.
+ * Toạ độ, địa danh, nguồn, chương lấy từ bản tiếng Việt; chỗ nào chưa dịch thì giữ chữ tiếng Việt.
+ */
+function translate(vi: RoadmapEra[], lang: Exclude<Lang, "vi">): RoadmapEra[] {
+  const file = join(process.cwd(), "content", `lo-trinh.${lang}.md`);
+  if (!existsSync(file)) return vi;
+  const eras = new Map<string, { title: string; intro: string }>();
+  const events = new Map<string, { year: string; title: string; text: string }>();
+  let era: { title: string; intro: string } | null = null;
+  for (const tok of marked.lexer(readFileSync(file, "utf8"))) {
+    if (tok.type === "heading" && tok.depth === 2) era = { title: plain(tok.text), intro: "" };
+    else if (era && tok.type === "html") {
+      const id = tok.raw.match(/id:\s*([a-z0-9-]+)/)?.[1];
+      if (id) eras.set(id, era);
+    } else if (era && tok.type === "paragraph" && !era.intro) era.intro = plain(tok.text);
+    else if (tok.type === "list")
+      for (const it of (tok as Tokens.List).items) {
+        const meta = it.raw.match(/<!--\s*sort:\s*([-0-9.]+)(?:\s*\|\s*n:\s*(\d+))?\s*-->/);
+        const m = it.raw.replace(/^\s*[-*]\s+/, "").replace(/<!--[\s\S]*?-->/, "").trim().match(EVENT);
+        if (!meta || !m) throw new ContentError(`content/lo-trinh.${lang}.md`, `dòng sai định dạng: "${it.raw.slice(0, 80)}"`);
+        const key = meta[2] && meta[2] !== "1" ? `${Number(meta[1])}#${meta[2]}` : String(Number(meta[1]));
+        events.set(key, { year: plain(m[1]), title: plain(m[2]), text: plain(m[3] ?? "") });
+      }
+  }
+  return vi.map((e) => ({ ...e, ...eras.get(e.id), id: e.id, events: e.events.map((ev) => ({ ...ev, ...events.get(ev.key) })) }));
+}
+
+export function loadRoadmap(lang: Lang = "vi"): RoadmapEra[] {
+  const hit = cache.get(lang);
+  if (hit && process.env.NODE_ENV === "production") return hit;
+  const vi = lang === "vi" ? loadVi() : loadRoadmap("vi");
+  const out = lang === "vi" ? vi : translate(vi, lang);
+  cache.set(lang, out);
+  return out;
 }
 
 /** Sự kiện chỉ dẫn nguồn Wikipedia — cần bổ sung nguồn chính thống (AGENTS.md mục 4.8). */

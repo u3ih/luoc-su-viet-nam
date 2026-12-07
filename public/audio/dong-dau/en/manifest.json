@@ -1,0 +1,42 @@
+{
+  "mo-dau": {
+    "hash": "614dfe070ce032a4",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "phat-hien": {
+    "hash": "f3aecb7b83674b36",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dia-ban": {
+    "hash": "bea81a84eb033234",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nen-nha": {
+    "hash": "b13f914e8e321aeb",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "duc-dong": {
+    "hash": "5dc939c6859f42c3",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "duc-dong.xong": {
+    "hash": "d6809bb57194c4dd",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "gom-da": {
+    "hash": "e16fbcea5fe17f96",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "kinh-te": {
+    "hash": "dca0b09a7f3b97f8",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "tuc-le": {
+    "hash": "ebaaa8654f7ffae1",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "noi-tiep": {
+    "hash": "89e42550e77d7c10",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

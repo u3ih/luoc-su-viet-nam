@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "a0b577815db97876",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dong-nam-a": {
+    "hash": "ebd0e16914be161c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "play-off": {
+    "hash": "ffb18c93b9c88a92",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "play-off.xong": {
+    "hash": "cc496f67ce928781",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "world-cup": {
+    "hash": "be12b850c53a76de",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "4e83f8e891e40ec8",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

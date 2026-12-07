@@ -1,0 +1,34 @@
+{
+  "mo-dau": {
+    "hash": "260f5a4904951030",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "moi-be": {
+    "hash": "1345280f08be9712",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ap-sat": {
+    "hash": "f7f062b6c942c8dd",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "trieu-tap": {
+    "hash": "9cf8f2519193519d",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dien-hong": {
+    "hash": "ad63de3296da6ad6",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dien-hong.xong": {
+    "hash": "49310b403df497eb",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-lang": {
+    "hash": "bbbb3ce2c865c8e0",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "mo-man": {
+    "hash": "1446852db4074a48",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

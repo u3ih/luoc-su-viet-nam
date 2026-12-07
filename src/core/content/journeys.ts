@@ -1,9 +1,9 @@
 import "server-only";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked, type Tokens } from "marked";
-import type { ChapterLink, JourneyStep } from "../types";
-import { listChapters } from "./load";
+import type { ChapterLink, JourneyStep, Lang } from "../types";
+import { getText, listChapters } from "./load";
 import { ContentError } from "./parse";
 
 // Đọc content/hanh-trinh.md — các hành trình xem chọn sẵn (chuỗi chương theo chủ đề). Định dạng ghi ở đầu file đó.
@@ -13,7 +13,40 @@ export type Journey = { id: string; title: string; intro: string; steps: Chapter
 const FILE = "content/hanh-trinh.md";
 let cache: Journey[] | null = null;
 
-export function loadJourneys(): Journey[] {
+/** Chương trong bản dịch `lang`: tên, năm theo bản dịch; chưa dịch xong thì không có. */
+export function translatedLink(step: ChapterLink, lang: Lang): ChapterLink | null {
+  if (lang === "vi") return step;
+  const t = getText(step.slug, lang);
+  return t?.status === "ready" ? { slug: step.slug, title: t.title, year: t.year } : null;
+}
+
+/**
+ * Hành trình theo ngôn ngữ: danh sách chương lấy từ hanh-trinh.md, tên và giới thiệu từ hanh-trinh.<lang>.md (khớp theo id).
+ * Bản dịch chỉ hiện hành trình mà mọi chương đều đã dịch.
+ */
+export function loadJourneys(lang: Lang = "vi"): Journey[] {
+  const vi = loadVi();
+  if (lang === "vi") return vi;
+  const file = join(process.cwd(), `content/hanh-trinh.${lang}.md`);
+  const names = new Map<string, { title: string; intro: string }>();
+  if (existsSync(file)) {
+    let cur: { title: string; intro: string } | null = null;
+    for (const tok of marked.lexer(readFileSync(file, "utf8"))) {
+      if (tok.type === "heading" && tok.depth === 2) cur = { title: tok.text.trim(), intro: "" };
+      else if (cur && tok.type === "html") {
+        const id = tok.raw.match(/id:\s*([a-z0-9-]+)/)?.[1];
+        if (id) names.set(id, cur);
+      } else if (cur && tok.type === "paragraph" && !cur.intro) cur.intro = tok.text.trim();
+    }
+  }
+  return vi.flatMap((j) => {
+    const name = names.get(j.id);
+    const steps = j.steps.map((s) => translatedLink(s, lang));
+    return name && steps.every(Boolean) ? [{ ...j, ...name, steps: steps as ChapterLink[] }] : [];
+  });
+}
+
+function loadVi(): Journey[] {
   if (cache && process.env.NODE_ENV === "production") return cache;
   const chapters = new Map(listChapters().map((c) => [c.slug, c]));
   const tokens = marked.lexer(readFileSync(join(process.cwd(), FILE), "utf8"));
@@ -44,8 +77,8 @@ export function loadJourneys(): Journey[] {
   return out;
 }
 
-export function journeysOf(slug: string): JourneyStep[] {
-  return loadJourneys().flatMap((j) => {
+export function journeysOf(slug: string, lang: Lang = "vi"): JourneyStep[] {
+  return loadJourneys(lang).flatMap((j) => {
     const i = j.steps.findIndex((s) => s.slug === slug);
     return i < 0 ? [] : [{ id: j.id, title: j.title, index: i + 1, total: j.steps.length, next: j.steps[i + 1] }];
   });

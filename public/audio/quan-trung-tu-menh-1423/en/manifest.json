@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "25fcab8f54f64e6e",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thu-dau": {
+    "hash": "ee59c62fa4359ae9",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thu-tu": {
+    "hash": "8f73f0bbf60835e7",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thu-tu.xong": {
+    "hash": "2b317e8acc4bd51b",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "bien-tap": {
+    "hash": "a81d14e4541b2054",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "62b414d522149a34",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

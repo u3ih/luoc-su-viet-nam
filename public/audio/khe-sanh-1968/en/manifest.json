@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "0af1b0e6b500f654",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ta-con": {
+    "hash": "b15bb75fb378ba4d",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vay-can-cu": {
+    "hash": "44dd5b553817cd5a",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vay-can-cu.xong": {
+    "hash": "ca4e1a668c6c9147",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "niagara": {
+    "hash": "7551443c18602ed8",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "pha-bo": {
+    "hash": "d7e4b7ef13835e64",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

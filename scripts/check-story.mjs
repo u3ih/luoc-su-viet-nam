@@ -3,6 +3,7 @@
 //   pnpm check-story                 # mọi chương
 //   pnpm check-story bach-dang-938   # vài chương
 //   pnpm check-story --no-quiz       # liệt kê chương chưa có mục "## Ôn tập"
+//   pnpm check-story --no-en         # liệt kê chương chưa có bản tiếng Anh (story.en.md)
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,6 +13,7 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const CONTENT = join(ROOT, "content");
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const listMissing = process.argv.includes("--no-quiz");
+const listNoEn = process.argv.includes("--no-en");
 
 const slugs = args.length
   ? args
@@ -21,11 +23,13 @@ const slugs = args.length
 
 let bad = 0;
 const noQuiz = [];
+const noEn = [];
 for (const slug of slugs) {
   for (const [name, lang] of [["story.md", "vi"], ["story.en.md", "en"]]) {
     const file = `content/${slug}/${name}`;
     if (!existsSync(join(ROOT, file))) {
       if (lang === "vi") (bad++, console.error(`✗ ${file}: không có file`));
+      else noEn.push(slug);
       continue;
     }
     try {
@@ -44,5 +48,6 @@ for (const slug of slugs) {
   }
 }
 if (listMissing) console.log(noQuiz.join("\n"));
-console.log(`${bad ? "✗" : "✓"} ${slugs.length} chương, ${bad} lỗi, ${slugs.length - noQuiz.length} chương có câu ôn tập`);
+if (listNoEn) console.log(noEn.join("\n"));
+console.log(`${bad ? "✗" : "✓"} ${slugs.length} chương, ${bad} lỗi, ${slugs.length - noQuiz.length} chương có câu ôn tập, ${slugs.length - noEn.length} chương có bản tiếng Anh`);
 process.exit(bad ? 1 : 0);

@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "a6fcb65e1ad33fcb",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ha-noi": {
+    "hash": "bbe781eb5cdf00e6",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "paris": {
+    "hash": "0d634d6d34284484",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "fields": {
+    "hash": "d720c15fcf99ea32",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "fields.xong": {
+    "hash": "d389d04247eea4f6",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "6651c57575c4e9b4",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

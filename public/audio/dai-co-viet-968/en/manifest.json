@@ -1,0 +1,38 @@
+{
+  "mo-dau": {
+    "hash": "0237362456e6d558",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "loan": {
+    "hash": "3579bda6bc2cc10c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "hoa-lu": {
+    "hash": "5ebfccf753d00e55",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "co-lau": {
+    "hash": "2a02f384ec8c2b75",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dep-loan": {
+    "hash": "700341df10c5905b",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dep-loan.xong": {
+    "hash": "47d264410529a99e",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "xung-de": {
+    "hash": "fe8dea0ea8ab94b9",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "trieu-dinh": {
+    "hash": "a13ee72d78e9fcf5",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ket": {
+    "hash": "889d0e12b4d0aac3",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

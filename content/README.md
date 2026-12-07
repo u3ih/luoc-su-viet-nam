@@ -151,8 +151,9 @@ Không bắt buộc. Đặt cạnh `story.md`, cùng định dạng, hiện ở 
 - Giữ nguyên `slug`, `sortYear` và **mọi `id` phân cảnh** (dùng chung keyframe máy quay) cùng các khoá `layout`, `interaction`; dịch `kicker`, `narration`, tiêu đề, lời kể, ghi chú, trích dẫn.
 - Tiêu đề mục: `## Review` (ôn tập), `## Sources` (nguồn); khối tương tác viết `**Interaction:** …`; trích dẫn diễn ý ghi `(paraphrased)`.
 - Tên người, địa danh Việt giữ nguyên có dấu. Tên người, địa danh Trung Hoa viết theo pinyin, lần đầu kèm âm Hán Việt trong ngoặc.
-- Đặt `disclaimer` nói rõ bản dịch chưa được duyệt cho tới khi có người duyệt. Bản tiếng Việt luôn là bản gốc.
-- Bản dịch chưa có giọng thu sẵn; trang dùng giọng tiếng Anh của trình duyệt.
+- `disclaimer`: dịch phần lưu ý riêng của chương (số liệu còn bàn, truyền thuyết…) rồi thêm câu nói rõ bản dịch chưa được duyệt. Bản tiếng Việt luôn là bản gốc.
+- Giọng kể: `pnpm tts --lang en` tạo mp3 vào `public/audio/<slug>/en/` (Kokoro-82M, chạy trên máy). Chưa có file thì trang dùng giọng tiếng Anh của trình duyệt.
+- Lộ trình và hành trình tiếng Anh: `content/lo-trinh.en.md` (chỉ chữ; thời kỳ khớp theo `<!-- id: … -->`, sự kiện theo `<!-- sort: … | n: … -->`, toạ độ và nguồn lấy từ `lo-trinh.md`; sự kiện chưa dịch thì hiện chữ tiếng Việt) và `content/hanh-trinh.en.md` (tên, giới thiệu theo id). Thêm sự kiện vào `lo-trinh.md` thì thêm dòng dịch tương ứng.
 
 ---
 

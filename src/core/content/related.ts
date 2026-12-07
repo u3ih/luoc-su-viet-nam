@@ -2,7 +2,8 @@ import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked, type Tokens } from "marked";
-import type { ChapterLink, ChapterText, Related } from "../types";
+import type { ChapterLink, ChapterText, Lang, Related } from "../types";
+import { translatedLink } from "./journeys";
 import { getText, listChapters } from "./load";
 import { loadRoadmap } from "./roadmap";
 
@@ -63,7 +64,12 @@ function index(): Index {
   return cache;
 }
 
-export function relatedOf(slug: string): Related[] {
+export function relatedOf(slug: string, lang: Lang = "vi"): Related[] {
+  if (lang !== "vi")
+    return relatedOf(slug).flatMap((g) => {
+      const chapters = g.chapters.flatMap((c) => translatedLink(c, lang) ?? []);
+      return chapters.length ? [{ ...g, chapters }] : [];
+    });
   const { bySlug, persons } = index();
   const self = bySlug.get(slug);
   if (!self) return [];
