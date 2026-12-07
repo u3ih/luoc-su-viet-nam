@@ -1,0 +1,46 @@
+{
+  "mo-dau": {
+    "hash": "978b07e4176fb856",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nghin-nam": {
+    "hash": "16b07da702956f39",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nam-937": {
+    "hash": "bdee0b541eeea167",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nam-han": {
+    "hash": "8e297b07e7d41d4d",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "bai-coc": {
+    "hash": "665ceba789031e18",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "trieu-len": {
+    "hash": "f77319fceb9ae94f",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nuoc-rut": {
+    "hash": "e2e768fff6818dfa",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nuoc-rut.xong": {
+    "hash": "7198d3e4884e688a",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ket-cuc": {
+    "hash": "c4ae683b28856e80",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "xung-vuong": {
+    "hash": "aee647cec44377e7",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dau-vet": {
+    "hash": "20a15a14cce26d8e",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

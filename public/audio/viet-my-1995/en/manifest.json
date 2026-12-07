@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "5c2e2dd103be584a",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "cam-van": {
+    "hash": "d492d4d67025b30e",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "do-cam-van": {
+    "hash": "7039289c34bcb8ed",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "binh-thuong-hoa": {
+    "hash": "c7513ca11bea4fff",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "binh-thuong-hoa.xong": {
+    "hash": "2e9863d5fbf3c4d5",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "f18b597984188325",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

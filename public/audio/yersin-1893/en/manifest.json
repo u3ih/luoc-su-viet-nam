@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "ee32afeaf79f859f",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nha-trang": {
+    "hash": "8566ae2d283fd7b7",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "lam-vien": {
+    "hash": "6a8ab7e384b23d89",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "lam-vien.xong": {
+    "hash": "bf4de777a8d6ba0c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "dich-hach": {
+    "hash": "ee615c42cb023470",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "453dda9f759b47ed",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

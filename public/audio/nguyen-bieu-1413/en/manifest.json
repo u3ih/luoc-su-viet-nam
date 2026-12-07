@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "ba0ca129f8336f32",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "binh-ho": {
+    "hash": "326ef2aae04f21cc",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "di-su": {
+    "hash": "ce7dd9d08b2f186c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "di-su.xong": {
+    "hash": "bd9a8efa738beb63",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "doi-dap": {
+    "hash": "bee9583a0d0dc2ff",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "766c0971ab18d7cd",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

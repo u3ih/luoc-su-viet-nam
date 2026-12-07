@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "625ae94e18069911",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "maison-centrale": {
+    "hash": "071ae9c0f6f17367",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "tu-chinh-tri": {
+    "hash": "a6e5f83a0c5130ee",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vuot-nguc": {
+    "hash": "bdfca84a5356f0c1",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vuot-nguc.xong": {
+    "hash": "56306cabf8a0b40c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "hanoi-hilton": {
+    "hash": "9ea0384f2c8c9b19",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

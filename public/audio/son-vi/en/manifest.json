@@ -1,0 +1,38 @@
+{
+  "mo-dau": {
+    "hash": "a175c5624e3d87e5",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "phat-hien": {
+    "hash": "eee8dc8d8614fa22",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thoi-gian": {
+    "hash": "e34fc5891578c0df",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "them-song": {
+    "hash": "fb95ccfddd051598",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "cuoi-song": {
+    "hash": "a09414fe940365db",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "cuoi-song.xong": {
+    "hash": "4c69d1b531b6cd87",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "kiem-an": {
+    "hash": "0f04f4b57bc1b34f",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "bep-lua": {
+    "hash": "bfb76a4fd956b782",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "tiep-noi": {
+    "hash": "48ace291da43c5f6",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

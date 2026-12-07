@@ -36,7 +36,10 @@ def split_sentences(text: str) -> list[str]:
 
 
 def main():
-    from kokoro_onnx import Kokoro
+    try:
+        from kokoro_onnx import Kokoro
+    except ImportError:
+        sys.exit("✗ Chưa cài kokoro-onnx: uv pip install --python .tts-venv/bin/python kokoro-onnx (xem đầu scripts/tts.mjs)")
 
     model, voices = CACHE / "kokoro-v1.0.onnx", CACHE / "voices-v1.0.bin"
     if not model.exists() or not voices.exists():

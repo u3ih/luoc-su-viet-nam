@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "8eb55a195219dfa5",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "trieu-da": {
+    "hash": "4d07e84595d99958",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "nam-viet": {
+    "hash": "0208aa22a9f3e020",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "chiem-au-lac": {
+    "hash": "20e21cfcc6290e0f",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "chiem-au-lac.xong": {
+    "hash": "1c145aa9dfd0b585",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "a3f8fe09f241223b",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

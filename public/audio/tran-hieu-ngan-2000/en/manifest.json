@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "640e44e0a52ce6c2",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "tuy-hoa": {
+    "hash": "07d2ee265ba146d6",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thanh-tich": {
+    "hash": "c584ba550ed39fd1",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "sydney": {
+    "hash": "00bdb15b0c375514",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "sydney.xong": {
+    "hash": "d570a78c0f08c0a2",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ve-sau": {
+    "hash": "f51c6049ed90aee5",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}

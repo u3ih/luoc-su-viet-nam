@@ -1,0 +1,26 @@
+{
+  "mo-dau": {
+    "hash": "c93d31c2eff028fd",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "calmette": {
+    "hash": "c9e5bbbf3d6ef6f0",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "thanh-lap": {
+    "hash": "2517176da265da0c",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vac-xin": {
+    "hash": "162e336a85ab34f5",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "vac-xin.xong": {
+    "hash": "16eadfcc16fbc7ed",
+    "voice": "kokoro:am_michael:speed0.95"
+  },
+  "ngay-nay": {
+    "hash": "b487b658da1a329b",
+    "voice": "kokoro:am_michael:speed0.95"
+  }
+}
