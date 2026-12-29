@@ -11,10 +11,10 @@ import type { RoadmapEra } from "./roadmap";
 
 export const abs = (path: string) => new URL(path, site.url).toString();
 
-/** Ảnh chia sẻ của chương: ảnh chụp cảnh 3D (public/og/<slug>.jpg) nếu có, không thì ảnh dựng từ chữ (/anh/<slug>). */
+/** Ảnh chia sẻ của chương: ảnh chụp cảnh 3D (public/og/<slug>.jpg) nếu có, không thì ảnh dựng từ chữ (public/anh/<slug>.png, scripts/gen-og.mjs). */
 export function ogImage(slug?: string) {
   if (!slug) return "/og/lsvn.jpg";
-  return existsSync(join(process.cwd(), "public", "og", `${slug}.jpg`)) ? `/og/${slug}.jpg` : `/anh/${slug}`;
+  return existsSync(join(process.cwd(), "public", "og", `${slug}.jpg`)) ? `/og/${slug}.jpg` : `/anh/${slug}.png`;
 }
 
 const publisher = { "@type": "Organization", name: site.name, url: site.url, logo: abs("/icons/icon-512.png"), sameAs: [site.repo] };

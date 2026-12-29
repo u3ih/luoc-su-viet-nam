@@ -41,7 +41,7 @@ content/                         NỘI DUNG — mỗi chương một thư mục,
 
 src/
   app/                           route: / (trang chủ), /chuong/[slug], /chuong/[slug]/ban-chu (bản chữ, không 3D), /lo-trinh (bản đồ),
-                                 /dong-gop (việc cần giúp), /phuong-phap, /en, /en/roadmap, /en/chapter/[slug] (bản tiếng Anh), /anh/[slug] (ảnh chia sẻ); sitemap, robots, manifest,
+                                 /dong-gop (việc cần giúp), /phuong-phap, /en, /en/roadmap, /en/chapter/[slug] (bản tiếng Anh); sitemap, robots, manifest,
                                  llms.txt, llms-full.txt (GEO), icon.svg / apple-icon.png / favicon.ico
   core/                          BỘ KHUNG DÙNG CHUNG cho mọi chương
     types.ts                     kiểu dữ liệu: ChapterText, Beat, Keyframe, SceneConfig, MOOD
@@ -62,7 +62,9 @@ blender/
   previews/                      ảnh xem trước tự render
 public/models/<ten>.glb          model đã tối ưu (artifact — commit vào repo)
 public/geo/                      dữ liệu bản đồ: Natural Earth (biên giới, bờ biển), OSM (34 tỉnh, 3.321 xã) — xem README trong đó
-scripts/                         gen-content.mjs, build-assets.mjs, geo-osm.mjs, geo-dia-chi.mjs
+public/anh/                      ảnh chia sẻ từng chương — TỰ SINH lúc build bởi scripts/gen-og.mjs, không commit
+vercel.json                      chặn bot huấn luyện AI, bot SEO ở CDN (cùng danh sách với src/app/robots.ts)
+scripts/                         gen-content.mjs, gen-og.mjs, build-assets.mjs, geo-osm.mjs, geo-dia-chi.mjs
 ```
 
 ## 3. Lệnh
@@ -74,6 +76,7 @@ scripts/                         gen-content.mjs, build-assets.mjs, geo-osm.mjs,
 | `pnpm content --check` | CI: báo lỗi nếu registry lỗi thời |
 | `pnpm typecheck` | kiểm tra kiểu |
 | `pnpm check-ui` | kiểm tra design system: không import thẳng `next/link`/`next/image`/hoa văn, không viết `<a>`, `<img>`, `<svg>`, lớp `.btn`/`.chip`/`.kicker` bằng tay (chạy tự động trước `pnpm build`) |
+| `pnpm og [slug…]` | dựng ảnh chia sẻ `public/anh/<slug>.png` từ `story.md` (tự chạy trước `pnpm build`) |
 | `pnpm build` | build production; **kiểm tra khớp id ↔ keyframe** và lỗi định dạng story.md |
 | `pnpm check-story [slug…]` | kiểm tra nhanh story.md / story.en.md (định dạng, ôn tập, id bản dịch) mà không build; `--no-quiz` liệt kê chương chưa có ôn tập |
 | `pnpm check-links` | mở thử mọi link nguồn (lo-trinh.md + mục nguồn của chương); chạy hằng tuần trên GitHub Actions |
