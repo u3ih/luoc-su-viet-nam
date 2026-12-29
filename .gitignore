@@ -44,6 +44,9 @@ blender/.raw/
 # dữ liệu OpenStreetMap thô (scripts/geo-osm.mjs)
 /.geo-cache/
 
+# ảnh chia sẻ dựng lúc build (scripts/gen-og.mjs)
+/public/anh/
+
 # giọng kể: môi trường Python + mô hình VieNeu-TTS tải về (scripts/tts.mjs)
 /.tts-venv/
 /.tts-cache/
