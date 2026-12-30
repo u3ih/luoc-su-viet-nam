@@ -16,7 +16,7 @@ File này dành cho AI agent (Claude Code, Cursor, Copilot, Codex…) và cả n
 
 Web kể chuyện lịch sử Việt Nam bằng cảnh 3D tương tác. Cuộn trang thì máy quay bay qua các phân cảnh; người xem có thể tự tay tác động vào cảnh (ví dụ kéo cho nước triều rút). Đây là dự án cộng đồng: nhiều người cùng viết chương, nên **tính nhất quán và khả năng tái sử dụng quan trọng hơn sự khéo léo riêng lẻ**.
 
-- **Chỉ có frontend.** Next.js 16 (App Router) build ra trang tĩnh, deploy lên Vercel qua GitHub. Không có backend, database hay API route. Đừng thêm.
+- **Chỉ có frontend.** Next.js 16 (App Router) xuất file tĩnh ra `out/` (`output: "export"`), deploy lên Vercel qua GitHub. Đừng chuyển về chế độ server/ISR hay bật `cacheComponents`: bot quét cả nghìn trang sẽ ăn hết hạn mức ISR Reads. Không có backend, database hay API route. Đừng thêm.
 - **Stack:** Next.js 16 · React 19 (React Compiler bật) · TypeScript strict · Three.js (thuần, không React Three Fiber) · GSAP (ScrollTrigger, SplitText) · Lenis · Blender 5 (Python) để làm model · gltf-transform.
 - **Ngôn ngữ:** giao diện, nội dung và comment trong code viết bằng **tiếng Việt có dấu**. Tên biến/hàm bằng tiếng Anh; tên đạo cụ/asset có thể dùng tiếng Việt không dấu (`thuyen_ngo`, `bui_tre`).
 
@@ -63,7 +63,7 @@ blender/
 public/models/<ten>.glb          model đã tối ưu (artifact — commit vào repo)
 public/geo/                      dữ liệu bản đồ: Natural Earth (biên giới, bờ biển), OSM (34 tỉnh, 3.321 xã) — xem README trong đó
 public/anh/                      ảnh chia sẻ từng chương — TỰ SINH lúc build bởi scripts/gen-og.mjs, không commit
-vercel.json                      chặn bot huấn luyện AI, bot SEO ở CDN (cùng danh sách với src/app/robots.ts)
+vercel.json                      redirect (static export không hỗ trợ `redirects` trong next.config.ts)
 scripts/                         gen-content.mjs, gen-og.mjs, build-assets.mjs, geo-osm.mjs, geo-dia-chi.mjs
 ```
 

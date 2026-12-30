@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "pnpm dlx serve@14 out",
     "assets": "node scripts/build-assets.mjs",
     "content": "node scripts/gen-content.mjs",
     "tts": "node scripts/tts.mjs",
