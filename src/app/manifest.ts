@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/site.config";
 
+export const dynamic = "force-static";
+
 // Thông tin để "Thêm vào màn hình chính". Biểu tượng sinh từ src/app/icon.svg (xem chú thích trong file đó).
 export default function manifest(): MetadataRoute.Manifest {
   return {

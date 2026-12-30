@@ -1,16 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "routes": [
-    {
-      "src": "/(?!robots\\.txt$).*",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(GPTBot|ClaudeBot|CCBot|Bytespider|Amazonbot|FacebookBot|meta-externalagent|meta-webindexer|ImagesiftBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot).*"
-        }
-      ],
-      "mitigate": { "action": "deny" }
-    }
-  ]
+  "redirects": [{ "source": "/anh/:slug([a-z0-9-]+)", "destination": "/anh/:slug.png", "permanent": true }]
 }
