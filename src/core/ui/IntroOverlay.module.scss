@@ -1,0 +1,19 @@
+@use "./styles/mixins" as *;
+
+.read {
+  display: inline-block;
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  color: var(--accent-soft);
+  text-underline-offset: 4px;
+
+  @include motion-ok {
+    animation: appear 0.6s var(--ease-out) both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

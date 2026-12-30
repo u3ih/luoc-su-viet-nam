@@ -13,7 +13,7 @@ import { loadRoadmap } from "./roadmap";
 const PER_GROUP = 4;
 const MAX_PERSONS = 3;
 
-type Person = { name: string; patterns: RegExp[] };
+type Person = { name: string; names: string[]; patterns: RegExp[] };
 
 function loadPersons(): Person[] {
   const file = join(process.cwd(), "content", "nhan-vat.md");
@@ -26,7 +26,7 @@ function loadPersons(): Person[] {
       if (!m) continue;
       const names = [m[1], ...(m[2]?.split(",") ?? [])].map((s) => s.trim()).filter(Boolean);
       const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      out.push({ name: m[1].trim(), patterns: names.map((n) => new RegExp(`(?<!\\p{L})${esc(n)}(?!\\p{L})`, "u")) });
+      out.push({ name: m[1].trim(), names, patterns: names.map((n) => new RegExp(`(?<!\\p{L})${esc(n)}(?!\\p{L})`, "u")) });
     }
   }
   return out;
@@ -62,6 +62,15 @@ function index(): Index {
   }
   cache = { bySlug, persons };
   return cache;
+}
+
+/** Nhân vật (mọi tên gọi) và tỉnh/thành của từng chương — cho chỉ mục tìm kiếm. */
+export function searchFacts() {
+  const { bySlug, persons } = index();
+  return {
+    persons: persons.map((p) => p.names),
+    of: (slug: string) => ({ persons: bySlug.get(slug)?.persons ?? [], province: bySlug.get(slug)?.place?.province }),
+  };
 }
 
 export function relatedOf(slug: string, lang: Lang = "vi"): Related[] {

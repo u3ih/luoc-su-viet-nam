@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ComponentProps } from "react";
 import Icon from "./Icon";
 import css from "./SearchField.module.scss";
 
@@ -12,10 +12,12 @@ type Props = {
   onChange: (value: string) => void;
   showLabel?: boolean;
   className?: string;
+  /** Thuộc tính thêm cho ô nhập (vd. vai trò combobox). */
+  inputProps?: Omit<ComponentProps<"input">, "id" | "type" | "value" | "onChange" | "placeholder">;
 };
 
 /** Ô tìm kiếm: bo tròn, kính lúp bên trái, cỡ chữ 16px trên điện thoại để Safari iOS không tự phóng to. */
-export default function SearchField({ label, placeholder, value, onChange, showLabel, className }: Props) {
+export default function SearchField({ label, placeholder, value, onChange, showLabel, className, inputProps }: Props) {
   const id = useId();
   return (
     <div className={`${css.field} ${className ?? ""}`}>
@@ -24,7 +26,7 @@ export default function SearchField({ label, placeholder, value, onChange, showL
       </label>
       <span className={css.box}>
         <Icon name="search" size={16} className={css.icon} />
-        <input id={id} type="search" placeholder={placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+        <input {...inputProps} id={id} type="search" placeholder={placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />
       </span>
     </div>
   );

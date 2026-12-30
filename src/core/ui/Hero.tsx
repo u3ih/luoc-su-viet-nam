@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { DongSonDrum, Kicker, Seal } from "@/core/ui";
+import { Button, DongSonDrum, Icon, Kicker, Seal } from "@/core/ui";
 import type { Beat, ChapterText, Lang } from "../types";
 import { gsap, SplitText, useGSAP } from "./gsap";
+import css from "./Hero.module.scss";
 import { uiText } from "./i18n";
 
 type Props = {
@@ -14,10 +15,12 @@ type Props = {
   play: boolean;
   loading: boolean;
   onStart: () => void;
+  /** Lần trước xem dở: tên phân cảnh và hàm nhảy tới đó. */
+  resume?: { label: string; go: () => void };
 };
 
 /** Phân cảnh mở đầu chương: tiêu đề lớn, năm, con dấu, mặt trống đồng xoay chậm phía sau. */
-export default function Hero({ lang, chapter, beat, sectionRef, play, loading, onStart }: Props) {
+export default function Hero({ lang, chapter, beat, sectionRef, play, loading, onStart, resume }: Props) {
   const t = uiText(lang);
   const ref = useRef<HTMLElement | null>(null);
   const drum = chapter.heroDrum !== false;
@@ -61,11 +64,18 @@ export default function Hero({ lang, chapter, beat, sectionRef, play, loading, o
           <Seal lines={chapter.seal ?? [chapter.title.split(" ")[0], chapter.year]} />
         </h1>
         <p className="hero__lead">{chapter.lead}</p>
-        <button type="button" className="hero__scroll" onClick={onStart} disabled={loading}>
-          {loading ? t.building : t.start}
-          <span className="hero__line" />
-          {!loading && <span className="hero__keys">{t.startKeys}</span>}
-        </button>
+        <div className={css.actions}>
+          <button type="button" className="hero__scroll" onClick={onStart} disabled={loading}>
+            {loading ? t.building : t.start}
+            <span className="hero__line" />
+            {!loading && <span className="hero__keys">{t.startKeys}</span>}
+          </button>
+          {resume && !loading && (
+            <Button variant="quiet" onClick={resume.go}>
+              <Icon name="play" size={12} /> {t.resumeAt(resume.label)}
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );
