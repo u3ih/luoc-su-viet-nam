@@ -13,6 +13,7 @@ const BLOCKED = [
   "Amazonbot",
   "FacebookBot",
   "meta-externalagent",
+  "meta-webindexer", // bot tìm kiếm của Meta AI, ngoại lệ: quét 13.000 lượt/12 giờ (30-12-2026)
   "ImagesiftBot",
   "SemrushBot",
   "MJ12bot",
