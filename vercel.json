@@ -7,7 +7,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(GPTBot|ClaudeBot|CCBot|Bytespider|Amazonbot|FacebookBot|meta-externalagent|ImagesiftBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot).*"
+          "value": ".*(GPTBot|ClaudeBot|CCBot|Bytespider|Amazonbot|FacebookBot|meta-externalagent|meta-webindexer|ImagesiftBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot).*"
         }
       ],
       "mitigate": { "action": "deny" }
