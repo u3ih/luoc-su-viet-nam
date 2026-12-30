@@ -1,0 +1,143 @@
+@use "./styles/mixins" as *;
+
+.dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--then-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+
+  &::backdrop {
+    background: rgba(18, 11, 8, 0.72);
+  }
+
+  @include motion-ok {
+    animation: open var(--dur-1) var(--ease-out);
+  }
+
+  @include phone {
+    width: calc(100vw - 16px);
+    margin-top: 8px;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 620px);
+  padding: var(--s-4);
+
+  // chừa chỗ cho bàn phím ảo
+  @include phone {
+    max-height: calc(100dvh - 16px);
+    padding: var(--s-3);
+  }
+}
+
+.head {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+
+  // đã có nút đóng ngay cạnh
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--text-muted);
+  border-radius: var(--r-pill);
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+}
+
+.status {
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-3);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+
+  &[aria-selected="true"] {
+    background: var(--surface-2);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  @include phone {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.year {
+  grid-row: span 2;
+  font-size: 13px;
+  color: var(--accent-soft);
+
+  @include phone {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+
+.title {
+  font-weight: 600;
+}
+
+.meta {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--text-muted);
+
+  @include phone {
+    grid-column: 1 / -1;
+  }
+}
+
+.badge {
+  grid-column: 3;
+  grid-row: 1;
+
+  @include phone {
+    grid-column: 2;
+  }
+}

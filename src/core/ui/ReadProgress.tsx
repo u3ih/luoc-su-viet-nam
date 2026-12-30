@@ -3,7 +3,7 @@
 import { Button, Icon } from "@/core/ui";
 import { clearProgress, ratio } from "../story/progress";
 import type { Lang } from "../types";
-import { href, uiText } from "./i18n";
+import { href, RESUME_HASH, uiText } from "./i18n";
 import { useProgress } from "./hooks/useProgress";
 import css from "./ReadProgress.module.scss";
 
@@ -51,9 +51,11 @@ export function ContinueButton({ chapters, className, lang = "vi" }: { chapters:
     .sort((a, b) => b.p!.at - a.p!.at)[0];
   let target = chapters[0];
   let label = t.startFrom;
+  let hash = "";
   if (recent && !recent.p!.done) {
     target = recent;
     label = t.resume;
+    hash = RESUME_HASH;
   } else if (recent) {
     const next = [...chapters.slice(recent.i + 1), ...chapters.slice(0, recent.i)].find((c) => !all[c.slug]?.done);
     if (next) {
@@ -63,7 +65,7 @@ export function ContinueButton({ chapters, className, lang = "vi" }: { chapters:
   }
   if (!target) return null;
   return (
-    <Button variant="primary" className={className} href={href.chapter(target.slug, lang)}>
+    <Button variant="primary" className={className} href={`${href.chapter(target.slug, lang)}${hash}`}>
       <Icon name="play" size={12} /> {label}: {target.title}
     </Button>
   );

@@ -21,8 +21,13 @@
   background: linear-gradient(90deg, var(--vang) var(--p, 0%), rgba(241, 230, 210, 0.15) var(--p, 0%));
 }
 
-/** Chữ ánh vàng tĩnh; `$with`: animation sẵn có của phần tử để không bị đè. */
-@mixin gold-text($with: null) {
+/**
+ * Chữ ánh vàng tĩnh; `$with`: animation sẵn có của phần tử để không bị đè. Nền chỉ tô trong khung phần tử nên dòng khít
+ * sẽ cụt dấu (ạ, ằ, g): nới khung bằng padding rồi trừ lại vào lề — lề trên/dưới phải truyền qua `$mt`, `$mb`.
+ */
+@mixin gold-text($with: null, $mt: 0px, $mb: 0px) {
+  padding-block: 0.24em;
+  margin-block: calc(#{$mt} - 0.24em) calc(#{$mb} - 0.24em);
   background: linear-gradient(100deg, var(--vang-nhat), var(--vang));
   -webkit-background-clip: text;
   background-clip: text;

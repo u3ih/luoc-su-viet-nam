@@ -1,0 +1,8 @@
+@use "./styles/mixins" as *;
+
+// trang chương trên điện thoại đã đủ nút: lộ trình có ở cuối chương
+.roomy.roomy {
+  @include phone {
+    display: none;
+  }
+}

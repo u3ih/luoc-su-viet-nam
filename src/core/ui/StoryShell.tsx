@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { setNarrationLang } from "../audio/narrator";
 import { SLOW_EVENT } from "../engine/quality";
-import { markSeen } from "../story/progress";
+import { markSeen, readProgress } from "../story/progress";
 import { computeT, resetStory, story } from "../story/store";
 import { narrationOf, type Chapter, type JourneyStep } from "../types";
 import BeatSection from "./BeatSection";
@@ -15,7 +15,7 @@ import Hero from "./Hero";
 import { useAmbient } from "./hooks/useAmbient";
 import { useNarration } from "./hooks/useNarration";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
-import { href, uiText } from "./i18n";
+import { href, RESUME_HASH, uiText } from "./i18n";
 import IntroOverlay from "./IntroOverlay";
 import css from "./StoryShell.module.scss";
 import Timeline from "./Timeline";
@@ -46,6 +46,8 @@ export default function StoryShell({ chapter, editUrl }: { chapter: Chapter; edi
   /** Hành trình đang đi (?hanh-trinh=…) — đọc sau khi mount vì trang dựng tĩnh. */
   const [journey, setJourney] = useState<JourneyStep | null>(null);
   const [presenting, setPresenting] = useState(false);
+  /** Phân cảnh xa nhất của lần xem dở trước (0 = chưa xem hoặc đã xem hết). */
+  const [resumeAt, setResumeAt] = useState(0);
   const [notice, setNotice] = useState<"slow" | "fail" | null>(null);
 
   const scroll = useSmoothScroll();
@@ -66,6 +68,8 @@ export default function StoryShell({ chapter, editUrl }: { chapter: Chapter; edi
     setNarrationLang(chapter.lang);
     const id = new URLSearchParams(window.location.search).get("hanh-trinh");
     setJourney(chapter.journeys.find((j) => j.id === id) ?? null);
+    const p = readProgress()[chapter.slug];
+    setResumeAt(p && !p.done ? Math.min(p.seen, chapter.beats.length - 1) : 0);
   }, [chapter]);
 
   // Tới từ chương trước bằng chế độ nghe kể: mở màn xong thì tự kể tiếp.
@@ -203,6 +207,22 @@ export default function StoryShell({ chapter, editUrl }: { chapter: Chapter; edi
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Neo trên địa chỉ: #<id phân cảnh> (link chia sẻ) hoặc #tiep (xem tiếp). Nhảy tới nơi khi màn mở đầu còn che.
+  useEffect(() => {
+    if (status === "loading") return;
+    const target = () => {
+      const hash = window.location.hash;
+      if (hash === RESUME_HASH) return resumeAt;
+      return chapter.beats.findIndex((b) => `#${b.id}` === hash);
+    };
+    const i = target();
+    if (i > 0) window.scrollTo({ top: story.centers[i] - window.innerHeight / 2, behavior: "instant" });
+    const onHash = () => target() >= 0 && goToRef.current(target(), 1.8);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // chỉ nhảy một lần, khi cảnh vừa dựng xong
+  }, [status]);
+
   // Chế độ tự cuộn (bật cùng giọng kể): kể xong phân cảnh thì nghỉ một nhịp rồi cuộn sang phân cảnh sau.
   // Gặp phân cảnh tương tác: chờ người xem tự kéo; một lúc không ai kéo thì máy kéo giúp, kể lời kết rồi đi tiếp.
   // Người xem tự cuộn đi chỗ khác thì giọng kể đọc phân cảnh mới và nhịp tự cuộn tính lại từ đó.
@@ -239,13 +259,13 @@ export default function StoryShell({ chapter, editUrl }: { chapter: Chapter; edi
       <div className={`scrim scrim--${chapter.beats[active]?.layout ?? (active % 2 === 0 ? "right" : "left")}`} aria-hidden="true" />
       <div className="progress" ref={progressRef} aria-hidden="true" />
 
-      <IntroOverlay lang={chapter.lang} ready={status !== "loading"} label={`${chapter.era} · ${chapter.year}`} title={chapter.title} onDone={() => setOpened(true)} />
+      <IntroOverlay lang={chapter.lang} ready={status !== "loading"} label={`${chapter.era} · ${chapter.year}`} title={chapter.title} textUrl={textUrl} onDone={() => setOpened(true)} />
 
       <TopBar
         lang={chapter.lang}
         narration={narration}
         ambient={ambient}
-        textUrl={textUrl}
+        textUrl={active > 0 ? `${textUrl}#${beat.id}` : textUrl}
         title={active > 0 ? `${chapter.title} · ${chapter.year}` : undefined}
         present={{ on: presenting, toggle: () => setPresenting((p) => !p), chipClass: css.presentChip, exitClass: css.presentExit }}
       />
@@ -268,7 +288,7 @@ export default function StoryShell({ chapter, editUrl }: { chapter: Chapter; edi
       <main>
         {chapter.beats.map((b, i) =>
           b.layout === "hero" ? (
-            <Hero key={b.id} lang={chapter.lang} chapter={chapter} beat={b} sectionRef={setRef(i)} play={opened} loading={status === "loading"} onStart={() => goTo(1, 2)} />
+            <Hero key={b.id} lang={chapter.lang} chapter={chapter} beat={b} sectionRef={setRef(i)} play={opened} loading={status === "loading"} onStart={() => goTo(1, 2)} resume={resumeAt > 1 ? { label: chapter.beats[resumeAt].title, go: () => goTo(resumeAt, 2.4) } : undefined} />
           ) : (
             <BeatSection
               key={b.id}

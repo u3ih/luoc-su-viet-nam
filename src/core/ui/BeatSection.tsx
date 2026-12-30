@@ -8,6 +8,7 @@ import { useGSAP } from "./gsap";
 import css from "./BeatSection.module.scss";
 import { uiText } from "./i18n";
 import { revealBeat } from "./reveal";
+import ShareScene from "./ShareScene";
 import SliderInteraction from "./SliderInteraction";
 
 type Props = {
@@ -78,10 +79,13 @@ export default function BeatSection({ beat, chapter, index, sectionRef, complete
             </p>
           </div>
         )}
-        <Link className={css.report} href={reportUrl(chapter, beat)} title={t.reportTitle}>
-          <Icon name="flag" size={12} />
-          {t.report}
-        </Link>
+        <div className={css.tools}>
+          <ShareScene className={css.tool} slug={chapter.slug} id={beat.id} title={`${chapter.title} · ${beat.title}`} lang={chapter.lang} />
+          <Link className={css.tool} href={reportUrl(chapter, beat)} title={t.reportTitle}>
+            <Icon name="flag" size={12} />
+            {t.report}
+          </Link>
+        </div>
         {children}
       </article>
     </section>

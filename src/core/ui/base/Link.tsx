@@ -1,12 +1,14 @@
 "use client";
 
 import NextLink from "next/link";
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { irisClose } from "./iris";
 
 type Props = ComponentProps<typeof NextLink> & { iris?: boolean };
 
-export default function Link({ iris = true, onClick, href, rel, ...props }: Props) {
+/** Chỉ tải trước trang đích khi người xem rê chuột, chạm hay focus vào link: tải mọi link trong khung nhìn tốn ~250 KB mỗi trang. */
+export default function Link({ iris = true, onClick, onPointerEnter, onFocus, href, rel, ...props }: Props) {
+  const [intent, setIntent] = useState(false);
   const release = useRef<(() => void) | null>(null);
   useEffect(() => () => release.current?.(), []);
 
@@ -17,6 +19,8 @@ export default function Link({ iris = true, onClick, href, rel, ...props }: Prop
       <a
         {...rest}
         href={href}
+        onPointerEnter={onPointerEnter}
+        onFocus={onFocus}
         onClick={onClick}
         target={external ? "_blank" : undefined}
         rel={external ? `noopener noreferrer${rel ? ` ${rel}` : ""}` : rel}
@@ -25,7 +29,16 @@ export default function Link({ iris = true, onClick, href, rel, ...props }: Prop
   }
   return (
     <NextLink
+      prefetch={intent ? null : false}
       {...props}
+      onPointerEnter={(e) => {
+        setIntent(true);
+        onPointerEnter?.(e);
+      }}
+      onFocus={(e) => {
+        setIntent(true);
+        onFocus?.(e);
+      }}
       href={href}
       rel={rel}
       onClick={(e) => {

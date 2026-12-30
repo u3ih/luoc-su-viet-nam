@@ -1,19 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { DongSonDrum, Kicker } from "@/core/ui";
+import { useEffect, useRef, useState } from "react";
+import { DongSonDrum, Kicker, Link } from "@/core/ui";
 import type { Lang } from "../types";
 import { gsap, useGSAP } from "./gsap";
 import { uiText } from "./i18n";
+import css from "./IntroOverlay.module.scss";
+
+/** Dựng cảnh quá lâu (mạng chậm, máy yếu) thì mời đọc bản chữ. */
+const PATIENCE = 5000;
+
+type Props = { ready: boolean; label: string; title: string; textUrl: string; onDone: () => void; lang: Lang };
 
 /**
  * Màn mở đầu: trống đồng xoay chậm trong lúc dựng cảnh, rồi "mở màn" bằng
  * vòng tròn loang ra từ tâm trống. Gọi onDone khi màn đã mở.
  */
-export default function IntroOverlay({ ready, label, title, onDone, lang }: { ready: boolean; label: string; title: string; onDone: () => void; lang: Lang }) {
+export default function IntroOverlay({ ready, label, title, textUrl, onDone, lang }: Props) {
   const t = uiText(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setSlow(true), PATIENCE);
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   useGSAP(
     () => {
@@ -51,6 +63,11 @@ export default function IntroOverlay({ ready, label, title, onDone, lang }: { re
         <Kicker>{label}</Kicker>
         <p className="intro__title">{title}</p>
         <p className="intro__hint">{ready ? t.open : t.building}</p>
+        {slow && !ready && (
+          <Link className={css.read} href={textUrl}>
+            {t.slowRead} →
+          </Link>
+        )}
       </div>
     </div>
   );

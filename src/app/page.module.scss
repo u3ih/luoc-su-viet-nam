@@ -47,13 +47,12 @@
 }
 
 .title.title {
-  margin: var(--s-4) 0 var(--s-5);
   font-family: var(--font-d);
   font-weight: 800;
   font-size: var(--fs-display);
   line-height: 0.95;
   letter-spacing: -0.01em;
-  @include gold-text(rise 1.1s var(--ease-out) 0.22s both);
+  @include gold-text($with: rise 1.1s var(--ease-out) 0.22s both, $mt: var(--s-4), $mb: var(--s-5));
   filter: drop-shadow(0 4px 30px rgba(0, 0, 0, 0.55));
 }
 

@@ -10,6 +10,22 @@ const vi = {
   listenTitle: "Nghe kể — trang tự cuộn theo nhịp đọc",
   sound: "Âm thanh",
   chapters: "Các chương",
+  find: "Tìm",
+  findTitle: "Tìm chương (phím /)",
+  findAll: "Tìm chương, nhân vật, năm, địa danh",
+  findPh: "Trần Hưng Đạo, 1789, Huế…",
+  findRecent: "Đang xem dở",
+  findIdle: "Gõ tên chương, nhân vật, năm hoặc tỉnh thành. Không cần gõ dấu.",
+  findNone: "Không có chương nào khớp. Thử bớt từ khoá.",
+  findFail: "Không tải được danh sách chương. Kiểm tra mạng rồi thử lại.",
+  findCount: (n: number, shown: number) => (n > shown ? `${shown} kết quả đầu trong ${n} chương khớp` : `${n} chương khớp`),
+  loading: "Đang tải…",
+  close: "Đóng",
+  share: "Chia sẻ",
+  shareTitle: "Chia sẻ đúng phân cảnh này",
+  shared: "Đã chép link",
+  shareFail: "Không chép được link",
+  resumeAt: (scene: string) => `Xem tiếp: ${scene}`,
   roadmapShort: "Lộ trình",
   textShort: "Bản chữ",
   present: "Trình chiếu",
@@ -149,6 +165,22 @@ const en: UI = {
   listenTitle: "Listen — the page scrolls along with the narration",
   sound: "Sound",
   chapters: "Chapters",
+  find: "Search",
+  findTitle: "Search chapters (press /)",
+  findAll: "Search chapters, people, years, places",
+  findPh: "Trần Hưng Đạo, 1789, Huế…",
+  findRecent: "In progress",
+  findIdle: "Type a chapter, person, year or province. Accents are optional.",
+  findNone: "No chapters match. Try fewer words.",
+  findFail: "Could not load the chapter list. Check your connection and try again.",
+  findCount: (n, shown) => (n > shown ? `First ${shown} of ${n} matching chapters` : `${n} matching ${n === 1 ? "chapter" : "chapters"}`),
+  loading: "Loading…",
+  close: "Close",
+  share: "Share",
+  shareTitle: "Share this exact scene",
+  shared: "Link copied",
+  shareFail: "Could not copy the link",
+  resumeAt: (scene) => `Continue: ${scene}`,
   roadmapShort: "Roadmap",
   textShort: "Text",
   present: "Present",
@@ -293,11 +325,15 @@ const dict: Record<Lang, UI> = { vi, en };
 
 export const uiText = (lang: Lang = "vi") => dict[lang];
 
+/** Neo đặc biệt trên trang chương: mở ở phân cảnh xa nhất đã xem. Neo khác là id phân cảnh. */
+export const RESUME_HASH = "#tiep";
+
 /** Đường dẫn trang theo ngôn ngữ. Bản tiếng Anh nằm dưới /en. */
 export const href = {
   home: (lang: Lang = "vi") => (lang === "en" ? "/en" : "/"),
   chapters: (lang: Lang = "vi") => (lang === "en" ? "/en#chapters" : "/#cac-chuong"),
   roadmap: (lang: Lang = "vi") => (lang === "en" ? "/en/roadmap" : "/lo-trinh"),
   chapter: (slug: string, lang: Lang = "vi") => (lang === "en" ? `/en/chapter/${slug}` : `/chuong/${slug}`),
+  searchIndex: (lang: Lang = "vi") => (lang === "en" ? "/en/search.json" : "/tim-kiem.json"),
   text: (slug: string, lang: Lang = "vi") => (lang === "en" ? `/en/chapter/${slug}/text` : `/chuong/${slug}/ban-chu`),
 };

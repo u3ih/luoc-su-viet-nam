@@ -1,6 +1,8 @@
 import { Chip, Link } from "@/core/ui";
 import type { Lang } from "../types";
 import { href, uiText } from "./i18n";
+import SearchButton from "./SearchButton";
+import css from "./TopBar.module.scss";
 
 type Toggle = { on: boolean; toggle: () => void };
 
@@ -63,12 +65,13 @@ export default function TopBar({
             {present.on ? t.presentExit : t.present}
           </Chip>
         )}
+        <SearchButton lang={lang} />
         {onRoadmap ? (
           <Chip icon="grid" ghost href={href.chapters(lang)}>
             {t.chapters}
           </Chip>
         ) : (
-          <Chip icon="map" ghost href={href.roadmap(lang)} aria-label={t.roadmap}>
+          <Chip icon="map" ghost href={href.roadmap(lang)} aria-label={t.roadmap} className={narration ? css.roomy : undefined}>
             {t.roadmapShort}
           </Chip>
         )}

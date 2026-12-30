@@ -131,3 +131,10 @@ export type SceneConfig = {
 export function narrationOf(b: Beat): string {
   return b.narration ?? [b.title, ...b.body].join(". ").replace(/\.\./g, ".");
 }
+
+/** Chỉ mục tìm nhanh (core/content/search.ts → core/ui/SearchDialog.tsx). */
+export type SearchIndex = {
+  /** Mỗi nhân vật: tên thường gọi rồi các tên khác. */
+  persons: string[][];
+  chapters: { slug: string; title: string; year: string; era: string; teaser: string; persons: number[]; province?: string }[];
+};
